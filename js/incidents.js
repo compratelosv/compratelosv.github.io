@@ -1,0 +1,421 @@
+/* incidents.js — contingencias por daño antes de la entrega */
+import { sb, money, esc, toast, errMessage, fmtDate, getUser, openDrawerUI, closeDrawerUI } from './core.js?v=c15f924a';
+
+export const SEV = {
+  leve: 'Leve (solo estético)',
+  moderado: 'Moderado',
+  grave: 'Grave pero 100% funcional',
+  no_funcional: 'No funcional (no sirve)',
+};
+
+export const INC_STATUS = {
+  reportado: 'Reportado',
+  esperando_datos: 'Faltan datos',
+  necesita_datos: 'Faltan datos',
+  autorizado: 'Autorizado',
+  notificado: 'Aviso enviado',
+  decidido: 'Cliente decidió',
+  resuelto: 'Resuelto',
+  anulado: 'Anulado',
+  esperando_stock: 'Esperando stock',
+  vence: 'Vencido',
+};
+
+const ACTION_LABEL = {
+  aceptar_averia: 'Acepta el producto con descuento',
+  sustituir: 'Pide sustitución por uno nuevo',
+  cancelar_item: 'Cancela ese producto',
+  cancelar_todo: 'Cancela todo el pedido',
+};
+
+export const INC = { list: [], loaded: false, me: null, isAdmin: false, scope: 'abiertos' };
+
+const $ = (s) => document.querySelector(s);
+
+/* ---------------- carga ---------------- */
+export async function loadIncidents(force = false, scope = null) {
+  const usar = scope || INC.scope || 'abiertos';
+  if (INC.loaded && !force && usar === INC.scope) return INC;
+  const [rows, user] = await Promise.all([
+    sb.rpc('ts_admin_incidents', { p_scope: usar }),
+    getUser(),
+  ]);
+  INC.list = Array.isArray(rows.data) ? rows.data : [];
+  INC.me = user?.id || null;
+  INC.loaded = true;
+  INC.scope = usar;
+  return INC;
+}
+
+/* ---------------- drawer ---------------- */
+function drawer({ title, subtitle = '', body = '', foot = '' }) {
+  const d = $('#drawer');
+  $('#dCode').textContent = title;
+  $('#dMeta').innerHTML = subtitle;
+  $('#dBody').innerHTML = body;
+  $('#dFoot').innerHTML = foot;
+  $('#dFoot').onclick = null;
+  d.classList.remove('hidden');
+  d.classList.add('open');
+  d.setAttribute('aria-hidden', 'false');
+  openDrawerUI();
+  $('#dBody').scrollTop = 0;
+}
+function closeDrawer() {
+  const d = $('#drawer');
+  d.classList.remove('open');
+  d.setAttribute('aria-hidden', 'true');
+  closeDrawerUI();
+}
+
+/* ---------------- lista ---------------- */
+export function renderIncidents() {
+  const inc = INC.list;
+  const porAprobar = inc.filter((i) => i.requires_approval && ['reportado', 'esperando_datos', 'necesita_datos'].includes(i.status));
+  const conCliente = inc.filter((i) => ['notificado', 'decidido'].includes(i.status));
+  const esperando = inc.filter((i) => i.status === 'esperando_stock');
+  const resueltos = inc.filter((i) => i.status === 'resuelto');
+
+  const k = document.getElementById('incKpis');
+  if (k) k.innerHTML = `
+    <div class="kpi"><span class="k-label">Esperan mi visto bueno</span><b>${porAprobar.length}</b></div>
+    <div class="kpi"><span class="k-label">Con el cliente</span><b>${conCliente.length}</b></div>
+    <div class="kpi"><span class="k-label">Esperando stock</span><b>${esperando.length}</b></div>
+    <div class="kpi"><span class="k-label">Resueltos</span><b>${resueltos.length}</b></div>`;
+
+  const vacio = document.getElementById('incEmpty');
+  if (vacio) vacio.hidden = inc.length > 0;
+
+  const box = document.getElementById('incList');
+  if (!box) return;
+
+  box.innerHTML = inc.map((i) => {
+    const puede = ['reportado', 'esperando_datos', 'necesita_datos'].includes(i.status);
+    return `<div class="inc-item" data-id="${i.id}">
+      <div class="inc-head">
+        <div style="min-width:0">
+          <div class="inc-title">${esc(i.product_name || 'Producto')}
+            <span class="inc-sev ${esc(i.severity)}">${esc(SEV[i.severity] || i.severity)}</span>
+            ${i.requires_approval ? '<span class="inc-gate">Requiere mi aprobación</span>' : ''}
+          </div>
+          <div class="small muted">${esc(i.order_code)} · ${esc(i.customer || '')}${i.phone ? ' · ' + esc(i.phone) : ''}</div>
+          <div class="small muted">${i.courier ? '🛵 ' + esc(i.courier) + ' · ' : ''}${i.units_damaged || 1} u. con daño · stock hoy: ${i.stock_hoy ?? '—'}</div>
+          <div class="small" style="margin-top:.25rem">${esc(i.description || '')}</div>
+          ${i.approval_reason ? `<div class="small" style="color:#b45309">⚠ ${esc(i.approval_reason)}</div>` : ''}
+          ${i.customer_action ? `<div class="small" style="margin-top:.2rem">El cliente eligió: <b>${esc(ACTION_LABEL[i.customer_action] || i.customer_action)}</b>${i.compensation_mode ? ' · ' + esc(i.compensation_mode) : ''}${i.discount_amount ? ' · ' + money(i.discount_amount) : ''}</div>` : ''}
+        </div>
+        <div class="inc-right">
+          <span class="inc-estado ${esc(i.status)}">${esc(INC_STATUS[i.status] || i.status)}</span>
+          ${i.expires_at ? `<span class="small muted">vence ${fmtDate(i.expires_at)}</span>` : ''}
+        </div>
+      </div>
+      <div class="inc-foot">
+        <button class="btn sm ghost" data-inc-chat="${i.id}" type="button">💬 Conversación</button>
+        <button class="btn sm ghost" data-open-inc="${i.id}" type="button">Ver ficha</button>
+        ${puede ? `<button class="btn sm primary" data-inc-ok="${i.id}" type="button">Aprobar</button>
+                   <button class="btn sm ghost" data-inc-no="${i.id}" type="button">Anular</button>` : ''}
+        ${i.status === 'autorizado' ? `<button class="btn sm primary" data-inc-offer="${i.id}" type="button">Enviar al cliente</button>` : ''}
+        ${i.status === 'decidido' ? `<button class="btn sm primary" data-inc-exec="${i.id}" type="button">Ejecutar</button>` : ''}
+        ${i.compensation_mode === 'efectivo' && !i.cash_paid_at ? `<button class="btn sm" data-inc-cash="${i.id}" type="button" style="background:#fef3c7;border-color:#fbbf24">💵 Marcar efectivo entregado</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('.inc-item').forEach((el) => {
+    const id = el.dataset.id;
+    const accion = async (fn, args, msg) => {
+      const { error } = await sb.rpc(fn, args);
+      if (error) return toast(errMessage(error), 'err');
+      if (msg) toast(msg, 'ok');
+      INC.loaded = false;
+      await loadIncidents(true);
+      renderIncidents();
+    };
+    el.querySelector('[data-inc-ok]')?.addEventListener('click', () => accion('ts_incident_approve', { p_id: id, p_ok: true }, 'Aprobado'));
+    el.querySelector('[data-inc-no]')?.addEventListener('click', () => {
+      const m = window.prompt('Motivo de la anulación:', 'no corresponde');
+      if (m === null) return;
+      accion('ts_incident_approve', { p_id: id, p_ok: false, p_reason: m }, 'Anulado');
+    });
+    el.querySelector('[data-inc-offer]')?.addEventListener('click', () => accion('ts_incident_offer', { p_id: id }, 'Opciones enviadas al cliente'));
+    el.querySelector('[data-inc-exec]')?.addEventListener('click', () => accion('ts_incident_execute', { p_id: id }, 'Ejecutado'));
+    el.querySelector('[data-inc-cash]')?.addEventListener('click', () => accion('ts_mark_cash_paid', { p_id: id }, 'Efectivo marcado'));
+    el.querySelector('[data-inc-chat]')?.addEventListener('click', () => abrirChat(id));
+    el.querySelector('[data-open-inc]')?.addEventListener('click', () => openIncident(id));
+  });
+}
+
+/* ---------------- conversación ---------------- */
+export async function abrirChat(id) {
+  const caso = INC.list.find((i) => i.id === id) || {};
+  drawer({
+    title: 'Conversación del caso',
+    subtitle: `${esc(caso.product_name || '')} · ${esc(caso.order_code || '')}`,
+    body: `<div id="incChatList" class="inc-chat-list"><div class="small muted">Cargando…</div></div>
+      <div class="field" style="margin-top:.6rem">
+        <textarea id="incChatText" rows="2" placeholder="Escribile al cliente…"></textarea>
+      </div>`,
+    foot: `<button class="btn ghost" data-close-drawer type="button">Cerrar</button>
+           <button class="btn primary" id="incChatSend" type="button">Enviar</button>`,
+  });
+
+  const pintar = (msgs) => {
+    const box = document.getElementById('incChatList');
+    if (!box) return;
+    box.innerHTML = msgs.length
+      ? msgs.map((m) => `<div class="inc-msg ${esc(m.role)}">
+          <div class="small muted">${esc(m.name || m.role)} · ${fmtDate(m.created_at)}</div>
+          <div>${esc(m.body)}</div>
+        </div>`).join('')
+      : '<div class="small muted">Todavía no hay mensajes.</div>';
+    box.scrollTop = box.scrollHeight;
+  };
+
+  const cargar = async () => {
+    const { data, error } = await sb.rpc('ts_incident_chat', { p_id: id });
+    if (error) return toast(errMessage(error), 'err');
+    pintar(Array.isArray(data) ? data : []);
+  };
+
+  document.getElementById('incChatSend').onclick = async () => {
+    const t = (document.getElementById('incChatText')?.value || '').trim();
+    if (!t) return;
+    const { data, error } = await sb.rpc('ts_incident_chat', { p_id: id, p_body: t });
+    if (error) return toast(errMessage(error), 'err');
+    document.getElementById('incChatText').value = '';
+    pintar(Array.isArray(data) ? data : []);
+  };
+
+  cargar();
+}
+
+/* ---------------- reportar daño ---------------- */
+export async function openDamageForm(itemId, meta = {}) {
+  let sev = 'leve';
+
+  drawer({
+    title: 'Reportar daño',
+    subtitle: `${esc(meta.sku || '')} · ${esc(meta.name || '')}`,
+    body: `
+      <div class="panel">
+        <p class="small muted" style="margin-top:0">
+          El producto se dañó antes de la entrega. Elige la gravedad; el descuento lo autoriza el CEO.
+        </p>
+        <div class="field">
+          <label for="incSev">Gravedad del daño</label>
+          <select id="incSev">
+            <option value="leve">Leve (solo estético) — 5%</option>
+            <option value="moderado">Moderado — 10%</option>
+            <option value="grave">Grave pero 100% funcional — 20%</option>
+            <option value="no_funcional">No funcional (no sirve) — no se ofrece</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="incDesc">¿Qué le pasó? *</label>
+          <textarea id="incDesc" rows="3" placeholder="Ej: la caja viene abollada en la esquina, el equipo funciona bien"></textarea>
+        </div>
+        <div class="field">
+          <label for="incFile">Foto del daño *</label>
+          <input type="file" id="incFile" accept="image/jpeg,image/png,image/webp,application/pdf">
+          <span class="small muted">Sin foto no se puede autorizar.</span>
+        </div>
+        <p class="small muted" id="incHint" style="margin-bottom:0"></p>
+      </div>`,
+    foot: `<button class="btn primary" id="incSave">Reportar</button>
+           <button class="btn ghost" id="incCancel">Cancelar</button>`,
+  });
+
+  const sel = document.getElementById('incSev');
+  const hint = document.getElementById('incHint');
+  const syncHint = () => {
+    const map = {
+      leve: 'Se podrá ofrecer 5% de descuento o sustitución o cancelación.',
+      moderado: 'Se podrá ofrecer 10% de descuento o sustitución o cancelación.',
+      grave: 'Se podrá ofrecer 20% de descuento (autoriza el CEO) o sustitución o cancelación.',
+      no_funcional: 'No se ofrecerá descuento: solo sustitución o devolución del dinero.',
+    };
+    hint.textContent = map[sel.value] || '';
+  };
+  sel.onchange = syncHint;
+  syncHint();
+
+  document.getElementById('incCancel').onclick = () => closeDrawer();
+  document.getElementById('incSave').onclick = async (e) => {
+    const btn = e.currentTarget;
+    const desc = document.getElementById('incDesc').value.trim();
+    const file = document.getElementById('incFile').files[0];
+    if (!desc) return toast('Describe el daño', 'err');
+    if (!file) return toast('Sube la foto del daño', 'err');
+
+    btn.disabled = true;
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+    const path = `incidentes/${new Date().toISOString().slice(0, 10)}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+    const up = await sb.storage.from('ts-documentos').upload(path, file, { contentType: file.type, upsert: false });
+    if (up.error) { btn.disabled = false; return toast(errMessage(up.error), 'err'); }
+
+    const { data, error } = await sb.rpc('ts_incident_create', {
+      p_item: itemId, p_severity: sel.value, p_description: desc, p_photo_path: path,
+    });
+    btn.disabled = false;
+    if (error) return toast(errMessage(error), 'err');
+
+    toast(`Contingencia ${data.code} reportada`);
+    await loadIncidents(true);
+    closeDrawer();
+    openIncident(data.id);
+  };
+}
+
+/* ---------------- detalle ---------------- */
+export async function openIncident(id) {
+  const inc = INC.list.find((x) => x.id === id) || (await sb.from('ts_incidents').select('*').eq('id', id).single()).data;
+  if (!inc) return;
+
+  const [docs, events, ord, offers] = await Promise.all([
+    sb.from('ts_incident_docs').select('*').eq('incident_id', id).order('created_at'),
+    sb.from('ts_incident_events').select('*').eq('incident_id', id).order('created_at', { ascending: false }),
+    sb.from('ts_orders').select('code, total, status, customer_name, customer_phone, user_id').eq('id', inc.order_id).maybeSingle(),
+    sb.from('ts_incident_offers').select('token, options, answered_at').eq('incident_id', id).order('created_at', { ascending: false }).limit(1),
+  ]);
+
+  const fotos = docs.data || [];
+  const ev = events.data || [];
+  const order = ord.data || {};
+  const offer = (offers.data || [])[0] || null;
+  const clientUrl = offer ? `${location.origin}${location.pathname.replace(/admin\.html$/, '')}contingencia.html?t=${offer.token}` : null;
+
+  const botones = [];
+  const esAdmin = INC.isAdmin;
+  if (inc.status === 'reportado' && esAdmin) botones.push('<button class="btn primary" data-act="authorize">Autorizar</button>');
+  if (inc.status === 'autorizado' && esAdmin) botones.push('<button class="btn primary" data-act="offer">Enviar aviso al cliente</button>');
+  if (inc.status === 'decidido' && esAdmin) botones.push('<button class="btn primary" data-act="resolve">Aplicar decisión</button>');
+  if (!['resuelto', 'anulado'].includes(inc.status) && esAdmin) botones.push('<button class="btn ghost" data-act="void">Anular</button>');
+  botones.push('<button class="btn ghost" data-act="close">Cerrar</button>');
+
+  drawer({
+    title: inc.code,
+    subtitle: `<span class="badge incs-${inc.status}">${esc(INC_STATUS[inc.status])}</span>
+      <span class="small muted" style="margin-left:.5rem">Pedido ${esc(order.code || '')}</span>`,
+    body: `
+      <div class="panel">
+        <div class="inc-grid">
+          <div><span>Producto</span><b>${esc(inc.product_name || '—')}</b></div>
+          <div><span>SKU</span><b class="mono">${esc(inc.sku || '—')}</b></div>
+          <div><span>Gravedad</span><b>${esc(SEV[inc.severity])}</b></div>
+          <div><span>Funcional</span><b>${inc.functional ? 'Sí' : 'No'}</b></div>
+          <div><span>Valor</span><b>${money(inc.unit_price)} × ${inc.qty}</b></div>
+          <div><span>Descuento</span><b>${Number(inc.discount_pct)}% · ${money(inc.discount_amount)}</b></div>
+        </div>
+        <p class="small" style="margin:.7rem 0 0"><b>Daño:</b> ${esc(inc.description)}</p>
+        ${inc.expires_at ? `<p class="small muted" style="margin:.3rem 0 0">Responde antes de ${fmtDate(inc.expires_at)}</p>` : ''}
+        ${inc.customer_action ? `<p class="small" style="margin:.3rem 0 0"><b>El cliente eligió:</b> ${esc(ACTION_LABEL[inc.customer_action] || inc.customer_action)}</p>` : ''}
+        ${inc.coupon_code ? `<p class="small" style="margin:.3rem 0 0">Cupón emitido: <b class="mono">${esc(inc.coupon_code)}</b></p>` : ''}
+        ${Number(inc.refund_amount) > 0 ? `<p class="small" style="margin:.3rem 0 0">Reembolso: <b>${money(inc.refund_amount)}</b></p>` : ''}
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0">Pruebas del daño</h3>
+        <div id="incDocs">${fotos.length ? fotos.map((d) => `
+          <div class="rq-doc"><span>${esc(d.kind)}</span><b>${esc(d.file_name || d.file_path.split('/').pop())}</b>
+          <button class="btn sm ghost" data-doc="${d.id}">Abrir</button></div>`).join('') : '<p class="small muted">Sin archivos.</p>'}</div>
+      </div>
+
+      ${clientUrl ? `<div class="panel">
+        <h3 style="margin-top:0">Enlace para el cliente</h3>
+        <p class="small muted" style="margin-top:0">Mándaselo por WhatsApp. Desde ahí elige una opción y queda registrado.</p>
+        <div class="row" style="gap:.4rem">
+          <input id="incLink" readonly value="${esc(clientUrl)}" style="flex:1;min-width:0;font-size:.74rem">
+          <button class="btn sm" data-copy="${esc(clientUrl)}">Copiar</button>
+          <a class="btn sm ghost" href="${esc(clientUrl)}" target="_blank" rel="noopener">Abrir</a>
+        </div>
+        ${offer?.answered_at ? '<p class="small" style="margin:.5rem 0 0">El cliente ya respondió.</p>' : ''}
+      </div>` : ''}
+
+      <div class="panel">
+        <h3 style="margin-top:0">Historial</h3>
+        ${ev.length ? ev.map((e) => `<div class="evline"><b>${esc(INC_STATUS[e.to_status] || e.to_status)}</b>
+          <div>${esc(e.note || '')} · ${fmtDate(e.created_at)}</div></div>`).join('') : '<p class="small muted">Sin eventos.</p>'}
+      </div>`,
+    foot: botones.join(' '),
+  });
+
+  // abrir documento con enlace firmado
+  $('#incDocs').onclick = async (e) => {
+    const b = e.target.closest('[data-doc]');
+    if (!b) return;
+    const doc = fotos.find((d) => d.id === b.dataset.doc);
+    if (!doc) return;
+    const { data, error } = await sb.storage.from('ts-documentos').createSignedUrl(doc.file_path, 300);
+    if (error) return toast(errMessage(error), 'err');
+    window.open(data.signedUrl, '_blank', 'noopener');
+  };
+
+  // copiar el enlace del cliente
+  const copyBtn = document.querySelector('[data-copy]');
+  if (copyBtn) copyBtn.onclick = async () => {
+    try { await navigator.clipboard.writeText(copyBtn.dataset.copy); toast('Enlace copiado'); }
+    catch { document.getElementById('incLink')?.select(); toast('Copia el enlace seleccionado', 'err'); }
+  };
+
+  $('#dFoot').onclick = async (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'close') return closeDrawer();
+
+    if (act === 'authorize') {
+      const { error } = await sb.rpc('ts_incident_authorize', { p_id: inc.id });
+      if (error) return toast(errMessage(error), 'err');
+      toast('Contingencia autorizada');
+    }
+    if (act === 'offer') {
+      b.disabled = true;
+      const { data, error } = await sb.rpc('ts_incident_offer', { p_id: inc.id });
+      b.disabled = false;
+      if (error) return toast(errMessage(error), 'err');
+      const url = `${location.origin}${location.pathname.replace(/admin\.html$/, '')}contingencia.html?t=${data.token}`;
+      await navigator.clipboard?.writeText(url).catch(() => {});
+      toast('Enlace del cliente copiado al portapapeles');
+      await loadIncidents(true);
+      renderIncidents();
+      return openIncident(inc.id);
+    }
+    if (act === 'resolve') {
+      if (!confirm('Se aplicará la decisión del cliente: cupón, sustitución o reembolso. ¿Continuar?')) return;
+      b.disabled = true;
+      const { error } = await sb.rpc('ts_incident_resolve', { p_id: inc.id });
+      b.disabled = false;
+      if (error) return toast(errMessage(error), 'err');
+      toast('Contingencia resuelta');
+    }
+    if (act === 'void') {
+      const motivo = prompt('Motivo de la anulación:');
+      if (!motivo) return;
+      const { error } = await sb.rpc('ts_incident_anular', { p_id: inc.id, p_reason: motivo });
+      if (error) return toast(errMessage(error), 'err');
+      toast('Contingencia anulada');
+    }
+
+    await loadIncidents(true);
+    renderIncidents();
+    openIncident(inc.id);
+  };
+}
+
+/* ---------------- eventos de la vista ---------------- */
+export function initIncidents(isAdmin) {
+  INC.isAdmin = !!isAdmin;
+
+  document.getElementById('incTabs')?.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-incfilter]');
+    if (!b) return;
+    document.querySelectorAll('#incTabs .tab-btn').forEach((x) => x.classList.toggle('active', x === b));
+    await loadIncidents(true, b.dataset.incfilter);
+    renderIncidents();
+  });
+
+  document.getElementById('incRefresh')?.addEventListener('click', async () => {
+    await loadIncidents(true);
+    renderIncidents();
+  });
+}

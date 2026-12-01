@@ -1,206 +1,1168 @@
 <!DOCTYPE html>
-<html lang="es-SV">
+<html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Panel — Compratelosv</title>
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#ff3300">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/estilos.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · TechStore SV</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/admin.css?v=bf976f1b">
 </head>
-<body class="admin-body">
+<body>
 
-  <div class="aviso-demo">⚠ Panel de administración — entorno de demostración</div>
+<!-- ============ LOGIN ============ -->
+<div class="login-wrap" id="loginWrap">
+  <form class="login-card" id="loginForm">
+    <div class="brandline"><span>TS</span><span>TechStore · Panel</span></div>
+    <h1>Acceso del personal</h1>
+    <p class="small muted" style="margin-bottom:1rem">Solo personal autorizado del negocio.</p>
+    <div class="field">
+      <label for="lEmail">Correo</label>
+      <input id="lEmail" type="email" required autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="lPass">Contraseña</label>
+      <input id="lPass" type="password" required autocomplete="current-password">
+    </div>
+    <button class="btn primary block" type="submit" id="loginBtn">Ingresar</button>
+    <p class="small muted" style="margin-top:.9rem"><a href="index.html">← Volver a la tienda</a></p>
+  </form>
+</div>
 
-  <!-- ================= LOGIN ================= -->
-  <section id="vista-login" class="pantalla-login">
-    <form id="form-login" class="caja-login" novalidate>
-      <h1>Compratelosv</h1>
-      <p class="subtitulo">Panel de administración</p>
-
-      <div class="campo">
-        <label for="email">Correo</label>
-        <input type="email" id="email" name="email" autocomplete="username"
-               required placeholder="tu@correo.com">
-      </div>
-
-      <div class="campo">
-        <label for="password">Contraseña</label>
-        <input type="password" id="password" name="password" autocomplete="current-password"
-               required placeholder="••••••••">
-      </div>
-
-      <p id="login-error" class="mensaje-error oculto" role="alert"></p>
-      <p id="login-info" class="mensaje-info oculto" role="status"></p>
-
-      <button type="submit" class="btn-primario" id="btn-entrar">Entrar</button>
-
-      <button type="button" class="btn-enlace" id="btn-recuperar">
-        ¿Olvidaste tu contraseña?
-      </button>
-
-      <p class="nota-pie">
-        El acceso se valida con Supabase Auth. Los permisos los aplica
-        la base de datos (RLS), no este formulario.
-      </p>
-    </form>
-  </section>
-
-  <!-- ================= PANEL ================= -->
-  <section id="vista-panel" class="oculto">
-
-    <header class="barra-admin">
-      <div class="logo-admin">COMPRATE<span>LO</span>SV <span class="badge-dev">ADMIN</span></div>
-      <nav class="tabs-admin">
-        <button class="tab" data-tab="productos" aria-pressed="true">Productos</button>
-        <button class="tab" data-tab="pedidos" aria-pressed="false">Pedidos</button>
-      </nav>
-      <div class="usuario-admin">
-        <span id="email-admin">—</span>
-        <button id="btn-salir" class="btn-salir">Salir</button>
-      </div>
-    </header>
-
-    <main class="contenedor-admin">
-
-      <!-- ---------- PRODUCTOS ---------- -->
-      <section id="tab-productos">
-        <div class="cabecera-tab">
-          <h2>Productos <span class="conteo" id="conteo-admin">—</span></h2>
-          <button class="btn-primario btn-compacto" id="btn-nuevo">+ Nuevo producto</button>
-        </div>
-
-        <div class="barra-busqueda">
-          <input type="search" id="buscar-producto" placeholder="Buscar por nombre, marca o talla…">
-          <select id="filtro-admin-cat"><option value="">Todas las categorías</option></select>
-          <select id="filtro-admin-estado">
-            <option value="">Todos</option>
-            <option value="disponible">Disponibles</option>
-            <option value="vendido">Vendidos</option>
-            <option value="inactivo">Inactivos</option>
-          </select>
-        </div>
-
-        <div id="lista-productos" class="lista-admin">
-          <p class="carrito-vacio">Cargando…</p>
-        </div>
-      </section>
-
-      <!-- ---------- PEDIDOS ---------- -->
-      <section id="tab-pedidos" class="oculto">
-        <div class="cabecera-tab">
-          <h2>Pedidos <span class="conteo" id="conteo-pedidos">—</span></h2>
-          <button class="btn-primario btn-compacto" id="btn-refrescar-pedidos">Refrescar</button>
-        </div>
-        <div id="lista-pedidos" class="lista-admin">
-          <p class="carrito-vacio">Cargando…</p>
-        </div>
-      </section>
-
-    </main>
-  </section>
-
-  <!-- ================= MODAL PRODUCTO ================= -->
-  <div id="modal-producto" class="modal oculto" role="dialog" aria-modal="true" aria-labelledby="titulo-modal">
-    <div class="modal-caja">
-      <div class="modal-cabecera">
-        <h3 id="titulo-modal">Nuevo producto</h3>
-        <button class="btn-cerrar" id="btn-cerrar-modal" aria-label="Cerrar">×</button>
-      </div>
-
-      <form id="form-producto" class="modal-cuerpo" novalidate>
-        <input type="hidden" id="p-id">
-
-        <div class="campo">
-          <label for="p-nombre">Nombre *</label>
-          <input type="text" id="p-nombre" required maxlength="120"
-                 placeholder="Ej. Camisa Polo Ralph Lauren">
-        </div>
-
-        <div class="fila-2">
-          <div class="campo">
-            <label for="p-categoria">Categoría *</label>
-            <select id="p-categoria" required></select>
-          </div>
-          <div class="campo">
-            <label for="p-subtipo">Subtipo</label>
-            <input type="text" id="p-subtipo" maxlength="40" placeholder="Cincho, Sérum…">
-          </div>
-        </div>
-
-        <div class="fila-2">
-          <div class="campo">
-            <label for="p-marca">Marca</label>
-            <input type="text" id="p-marca" maxlength="60">
-          </div>
-          <div class="campo">
-            <label for="p-talla">Talla / medida</label>
-            <input type="text" id="p-talla" maxlength="20" placeholder="M, 30 ml…">
-          </div>
-        </div>
-
-        <div class="fila-2">
-          <div class="campo">
-            <label for="p-color">Color</label>
-            <input type="text" id="p-color" maxlength="40">
-          </div>
-          <div class="campo">
-            <label for="p-condicion">Condición *</label>
-            <select id="p-condicion" required>
-              <option>Nuevo con etiqueta</option>
-              <option>Nuevo sellado</option>
-              <option selected>Como nuevo</option>
-              <option>Usado - buen estado</option>
-              <option>Usado - con detalles</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="fila-2">
-          <div class="campo">
-            <label for="p-precio">Precio (USD) *</label>
-            <input type="number" id="p-precio" required min="0.01" step="0.01" placeholder="12.00">
-          </div>
-          <div class="campo">
-            <label for="p-stock">Stock</label>
-            <input type="number" id="p-stock" min="0" step="1" value="1">
-            <small class="ayuda-campo">Ropa usada = 1 (pieza única)</small>
-          </div>
-        </div>
-
-        <div class="campo">
-          <label for="p-descripcion">Descripción</label>
-          <textarea id="p-descripcion" rows="3" maxlength="600"
-                    placeholder="Detalles, medidas, defectos si los hay…"></textarea>
-        </div>
-
-        <div class="campo">
-          <label for="p-fotos">Fotos</label>
-          <input type="file" id="p-fotos" accept="image/jpeg,image/png,image/webp,image/avif" multiple>
-          <small class="ayuda-campo">Máx. 5 MB por foto. La primera será la portada.</small>
-          <div id="preview-fotos" class="preview-fotos"></div>
-        </div>
-
-        <label class="check-inline">
-          <input type="checkbox" id="p-destacado"> Destacar en el catálogo
-        </label>
-
-        <p id="form-error" class="mensaje-error oculto" role="alert"></p>
-
-        <div class="modal-acciones">
-          <button type="button" class="btn-secundario" id="btn-cancelar-modal">Cancelar</button>
-          <button type="submit" class="btn-primario btn-compacto" id="btn-guardar">Guardar</button>
-        </div>
-      </form>
+<!-- ============ APP ============ -->
+<header class="adminbar hidden" id="adminBar">
+  <button class="menu-btn" id="btnMenu" aria-label="Menú">☰</button>
+  <div class="adminbar-title">
+    <h1 id="viewTitle">Pedidos</h1>
+    <div class="who" id="viewSub"></div>
+  </div>
+  <div class="adminbar-actions">
+    <button class="btn sm alert-btn" id="alertBtn" type="button" title="Avisos">🔔</button>
+    <a class="btn ghost sm" id="lnkShop" href="index.html" target="_blank" rel="noopener">Ver tienda ↗</a>
+    <span id="rtDot" data-estado="conectando" title="Conectando al modo en vivo…"
+      style="display:inline-flex;align-items:center;gap:.35rem;font-size:.72rem;font-weight:700;
+      letter-spacing:.04em;color:#16a34a;margin-right:.5rem">
+      <span style="width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block;
+        animation:rtPulse 2s infinite"></span>EN VIVO
+    </span>
+    <button class="btn sm" id="refreshBtn">Actualizar</button>
+    <div class="user-chip">
+      <span id="sideWho" class="user-mail">…</span>
+      <button class="btn sm danger" id="logoutBtn">Salir</button>
     </div>
   </div>
+</header>
 
-  <div id="toast" role="status" aria-live="polite"></div>
+<div class="shell hidden" id="appShell">
+  <div class="side-scrim" id="sideScrim"></div>
+  <aside class="side" id="sideBar">
+    <div class="brandline"><span>TS</span><span>TechStore</span></div>
 
-  <script src="assets/config.js"></script>
-  <script src="assets/admin.js"></script>
+    <nav class="side-nav" id="sideNav">
+      <div class="nav-group">
+        <div class="nav-group-title">Operación</div>
+        <button data-view="orders" class="active">📦 Pedidos</button>
+        <!-- MENÚ -->
+        <button data-view="deliveries" id="navDeliveries">🛵 Mis entregas</button>
+        <button data-view="reagendas" id="navReagendas">🔁 Reagendas</button>
+        <button data-view="incidents" id="navIncidents">⚠️ Incidencias</button>
+        <button data-view="pos">🛒 Punto de venta</button>
+        <button data-view="cash">💵 Caja</button>
+        <button data-view="agenda">📆 Calendario</button>
+        <button data-view="quotes">🧾 Cotizaciones</button>
+        <button data-view="customers">👤 Clientes</button>
+        <button data-view="support" id="navSupport">💬 Soporte</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Análisis</div>
+        <button data-view="sales">📈 Ventas</button>
+      </div>
+
+      <div class="nav-group" id="navGrowth" hidden>
+        <div class="nav-group-title">Crecimiento</div>
+        <button data-view="marketing">📣 Marketing</button>
+        <button data-view="editorial">🗓️ Calendario editorial</button>
+        <button data-view="content">✍️ Contenido</button>
+        <button data-view="metrics">📊 Métricas</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">Administración</div>
+        <button data-view="inventory" id="navInventory">📊 Inventario</button>
+        <button data-view="requisitions" id="navRequisitions">📋 Requisiciones</button>
+        <button data-view="promos" id="navPromos">🎟️ Promos</button>
+        <button data-view="suppliers" id="navSuppliers">🚚 Proveedores</button>
+        <button data-view="users" id="navUsers">👥 Usuarios</button>
+        <button data-view="settings" id="navSettings">⚙️ Configuración</button>
+        <button data-view="fiscal" id="navFiscal">🧾 Facturación</button>
+      </div>
+    </nav>
+
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+
+  <main class="main">
+
+    <!-- PEDIDOS -->
+    <section id="view-orders">
+      <div class="kpis" id="kpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.6rem">
+          <div class="tabs" id="statusTabs"></div>
+          <input class="field" id="orderSearch" placeholder="Buscar código, cliente…" style="max-width:260px">
+        </div>
+
+        <div class="filter-bar" id="orderFilters">
+          <label>Canal
+            <select id="fChannel">
+              <option value="all">Todos</option>
+              <option value="online">En línea</option>
+              <option value="pos">Mostrador</option>
+            </select>
+          </label>
+          <label>Entrega
+            <select id="fFulfillment">
+              <option value="all">Todas</option>
+              <option value="retiro">Retiro en punto</option>
+              <option value="envio">Envío a domicilio</option>
+            </select>
+          </label>
+          <label>Desde
+            <input type="date" id="fFrom">
+          </label>
+          <label>Hasta
+            <input type="date" id="fTo">
+          </label>
+          <button class="btn sm ghost" id="fClear" type="button">Limpiar</button>
+          <button class="btn sm" id="fGroup" type="button" aria-pressed="false">Agrupar por estado</button>
+          <span class="small muted" id="fCount"></span>
+        </div>
+
+        <div style="overflow-x:auto" id="ordersTableWrap">
+          <table class="table" id="ordersTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="code">Código</th>
+                <th class="sortable" data-sort="customer_name">Cliente</th>
+                <th class="sortable" data-sort="fulfillment">Entrega</th>
+                <th class="sortable num" data-sort="total">Total</th>
+                <th class="sortable" data-sort="status">Estado</th>
+                <th class="sortable" data-sort="created_at">Creado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="ordersGrouped" hidden></div>
+        <p class="empty small muted" id="ordersEmpty" hidden>No hay pedidos con ese filtro.</p>
+      </div>
+    </section>
+
+    <!-- POS -->
+    <section id="view-pos" class="hidden">
+      <div class="pos-grid">
+
+        <!-- izquierda: caja / ticket -->
+        <div class="panel">
+
+          <h3>Ticket</h3>
+          <div id="posLines"></div>
+          <p class="small muted" id="posEmpty">Sin productos. Escanea el primero.</p>
+
+          <h3 style="margin-top:.8rem">Cliente y documento</h3>
+
+          <div class="row" style="gap:.4rem;align-items:flex-end">
+            <div class="field" style="flex:1;margin:0">
+              <label for="posCustomerSearch">Buscar cliente</label>
+              <input id="posCustomerSearch" placeholder="Teléfono, NIT, correo o nombre" autocomplete="off">
+            </div>
+            <button class="btn sm" id="posCustomerFind">Buscar</button>
+            <button class="btn sm ghost" id="posCustomerNew">Nuevo</button>
+          </div>
+
+          <div class="field" style="margin-top:.5rem">
+            <label for="posDelivery">Entrega</label>
+            <select id="posDelivery">
+              <option value="ahora">Se lo lleva ahora · entregado en tienda</option>
+              <option value="despues">Entrega posterior · pasa a preparación y reparto</option>
+            </select>
+          </div>
+          <p class="small muted" id="posCustomerHint" style="margin:.4rem 0 0">Consumidor final</p>
+
+          <div class="field" style="margin-top:.6rem">
+            <label for="posDocType">Documento a emitir</label>
+            <select id="posDocType">
+              <option value="factura">Factura — consumidor final</option>
+              <option value="ccf">Comprobante de crédito fiscal (CCF)</option>
+            </select>
+          </div>
+
+          <div id="posCcfFields" hidden>
+            <div class="row" style="gap:.4rem">
+              <div class="field" style="flex:1"><label for="posNit">NIT *</label>
+                <input id="posNit" placeholder="0614-123456-101-1" inputmode="numeric">
+                <span class="hint">Para fines contables y para mejorar tu experiencia de compra. No lo compartimos con terceros.</span>
+              </div>
+              <div class="field" style="flex:1"><label for="posNrc">NRC</label>
+                <input id="posNrc" placeholder="123456-7"></div>
+            </div>
+            <div class="field"><label for="posFiscalName">Nombre o razón social *</label>
+              <input id="posFiscalName" placeholder="Tu nombre tal como está en el NIT"></div>
+            <div class="field"><label for="posFiscalAddr">Dirección</label>
+              <input id="posFiscalAddr" placeholder="Departamento y municipio"></div>
+          </div>
+
+          <div class="pos-paybox">
+            <div class="field">
+              <label for="posPromo">Cupón de descuento</label>
+              <div class="row" style="gap:.4rem">
+                <select id="posPromo" style="flex:1"><option value="">— Cupones aplicables —</option></select>
+                <button class="btn sm" id="posPromoRefresh" title="Recalcular cupones">↻</button>
+                <button class="btn sm ghost" id="posPromoClear" hidden>Quitar</button>
+              </div>
+              <span class="small muted" id="posPromoHint">Agrega productos para ver qué cupones aplican.</span>
+            </div>
+
+            <div class="pos-total"><span>Total</span><span id="posTotal">$0.00</span></div>
+            <p class="small" id="posDiscountLine" hidden></p>
+
+            <div class="field">
+              <label for="posMethod">Forma de pago</label>
+              <select id="posMethod">
+                <option value="efectivo">Efectivo</option>
+                <option value="tarjeta">Tarjeta (datáfono)</option>
+                <option value="transferencia">Transferencia</option>
+              </select>
+            </div>
+
+            <div id="posCardFields" hidden>
+              <div class="row" style="gap:.4rem">
+                <div class="field" style="flex:1"><label for="posCardAuth">Autorización *</label>
+                  <input id="posCardAuth" placeholder="N.º del voucher" inputmode="numeric"></div>
+                <div class="field" style="flex:0 0 96px"><label for="posCardLast4">Últimos 4</label>
+                  <input id="posCardLast4" maxlength="4" inputmode="numeric" placeholder="1234"></div>
+              </div>
+            </div>
+
+            <button class="btn primary block" id="posCharge" disabled>Cobrar, emitir e imprimir</button>
+            <button class="btn ghost block sm" id="posClear" style="margin-top:.4rem">Vaciar ticket</button>
+          </div>
+        </div>
+
+        <!-- derecha: catálogo rápido -->
+        <div class="panel">
+                        <div class="scan-actions">
+                <button class="btn primary block" id="posScanBtn">📷 Escanear producto</button>
+                <button class="btn ghost block sm" id="posPhotoBtn" style="margin-top:.4rem">🖼 Leer desde una foto</button>
+                <input type="file" id="posPhotoInput" accept="image/*" capture="environment" hidden>
+                <div class="row" style="margin-top:.6rem">
+                  <input id="posCodeInput" placeholder="O escribe el código y Enter" inputmode="numeric" autocomplete="off">
+                  <button class="btn" id="posCodeAdd">Agregar</button>
+                </div>
+                <p class="small muted" id="posScanHint">Apunta al código de barras del producto. Cada lectura suma una unidad.</p>
+                <p class="small muted" id="gunHint" style="margin:.35rem 0 0">📡 Pistola lista: dispara en cualquier momento, sin tocar la pantalla.</p>
+              </div>
+
+<div class="field">
+            <label for="posSearch">Tocar producto (sin código a mano)</label>
+            <input id="posSearch" placeholder="Nombre, marca o SKU…">
+          </div>
+          <div class="pos-products" id="posProducts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- visor de escaneo a pantalla completa -->
+    <div class="scan-overlay hidden" id="scanOverlay">
+      <video id="posVideo" playsinline muted autoplay></video>
+      <div class="scan-frame"><span></span><span></span><span></span><span></span></div>
+      <div class="scan-top">
+        <span id="scanCount">0 artículos</span>
+        <button class="btn ghost sm" id="scanClose">Cerrar</button>
+      </div>
+      <div class="scan-bottom" id="scanFeedback">Enfoca el código…</div>
+      <div class="scan-manual">
+        <input id="scanManual" placeholder="O escribí el código aquí" autocomplete="off" autocapitalize="characters">
+        <button class="btn sm" id="scanManualGo" type="button">Usar</button>
+      </div>
+    </div>
+
+    <!-- REAGENDAS -->
+    <section id="view-incidents" class="hidden">
+      <div class="kpis" id="incKpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.6rem">
+          <div class="tabs" id="incTabs">
+            <button class="tab-btn active" data-incfilter="aprobacion">Por aprobar</button>
+            <button class="tab-btn" data-incfilter="abiertos">Abiertos</button>
+            <button class="tab-btn" data-incfilter="efectivo">Efectivo por pagar</button>
+            <button class="tab-btn" data-incfilter="cerrados">Cerrados</button>
+          </div>
+          <button class="btn sm ghost" id="incRefresh" type="button">Actualizar</button>
+        </div>
+        <div class="small muted" style="margin:0 0 .7rem">
+          El transportista reporta el daño en ruta. Acá se aprueba lo que cuesta dinero y se sigue el caso hasta cerrarlo.
+          Las fechas cambiadas viven en <b>Reagendas</b>; esto es solo daño de producto.
+        </div>
+        <div id="incList"></div>
+        <div id="incEmpty" class="empty" hidden>No hay casos en esta pestaña.</div>
+      </div>
+    </section>
+
+    <section id="view-reagendas" class="hidden">
+      <div class="kpis" id="rgKpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.6rem">
+          <div class="tabs" id="rgTabs">
+            <button class="tab-btn active" data-rgfilter="abiertas">Abiertas</button>
+            <button class="tab-btn" data-rgfilter="cerradas">Cerradas</button>
+            <button class="tab-btn" data-rgfilter="todas">Todas</button>
+          </div>
+          <button class="btn sm ghost" id="rgRefresh" type="button">Actualizar</button>
+        </div>
+        <p class="muted small" style="margin:-.25rem 0 .8rem">
+          Reagendas por <b>contingencia</b>, por <b>inasistencia</b> del cliente o por <b>aviso</b> del cliente.
+          Desde acá se emite el código que el transportista escanea.
+        </p>
+        <div id="rgList"></div>
+        <p class="small muted" id="rgEmpty" hidden>No hay reagendas en este filtro.</p>
+      </div>
+    </section>
+
+    <!-- VENTAS -->
+    <section id="view-sales" class="hidden">
+      <div class="row wrap" style="justify-content:space-between;margin-bottom:1rem">
+        <div class="tabs" id="salesRange">
+          <button class="tab-btn" data-days="7">Últimos 7 días</button>
+          <button class="tab-btn active" data-days="30">Últimos 30 días</button>
+          <button class="tab-btn" data-days="90">Últimos 90 días</button>
+        </div>
+        <button class="btn sm" id="salesExport">Exportar CSV</button>
+      </div>
+
+      <div class="kpis" id="salesKpis"></div>
+
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="row" style="justify-content:space-between;align-items:baseline">
+          <h3 style="margin:0">Ventas por día</h3>
+          <span class="small muted" id="salesChartSub"></span>
+        </div>
+        <div id="salesChart" style="margin-top:.6rem"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Productos más vendidos</h3>
+          <div style="overflow-x:auto">
+            <table class="table" id="salesTop">
+              <thead>
+                <tr><th>Producto</th><th>SKU</th><th class="num">Unid.</th><th class="num">Ingresos</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="small muted" id="salesTopEmpty" hidden>Sin ventas en este periodo.</p>
+        </div>
+        <div>
+          <div class="panel" style="margin-bottom:1rem">
+            <h3>Por canal</h3>
+            <div id="salesChannel"></div>
+          </div>
+          <div class="panel">
+            <h3>Por forma de pago</h3>
+            <div id="salesPayment"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- USUARIOS -->
+    <section id="view-users" class="hidden">
+      <div class="row wrap" style="justify-content:space-between;margin-bottom:1rem">
+        <p class="small muted" style="margin:0">
+          Quién puede entrar al panel y con qué permisos. Solo el administrador ve esta sección.
+        </p>
+        <button class="btn primary sm" id="btnNewUser">＋ Nuevo usuario</button>
+        <button class="btn sm ghost" id="btnAuditLog">🧾 Historial de cambios</button>
+      </div>
+
+      <div class="panel" style="margin-bottom:.8rem">
+        <div class="row wrap" style="gap:.5rem;align-items:center">
+          <div class="usr-chips" id="usrRoleChips"></div>
+          <input id="usrSearch" placeholder="Buscar por nombre o correo" style="max-width:230px;margin-left:auto" aria-label="Buscar usuario">
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="overflow-x:auto">
+          <table class="table stack-mobile" id="usersTable">
+            <thead>
+              <tr>
+                <th class="sortable" data-sort="name" data-dir="">Nombre</th>
+                <th class="sortable" data-sort="email" data-dir="">Correo</th>
+                <th class="sortable th-split" data-sort="role">
+                  <span class="th-label">Rol <i class="th-dir"></i></span>
+                  <select class="th-sel" id="usrRoleFilter" aria-label="Filtrar por rol">
+                    <option value="all">Todos</option>
+                    <option value="admin">Administrador</option>
+                    <option value="operador">Operador</option>
+                    <option value="transportista">Transportista</option>
+                    <option value="community_manager">Community manager</option>
+                    <option value="cliente">Cliente</option>
+                  </select>
+                </th>
+                <th>Escaneo</th>
+                <th class="sortable th-split" data-sort="active">
+                  <span class="th-label">Estado <i class="th-dir"></i></span>
+                  <select class="th-sel" id="usrActiveFilter" aria-label="Filtrar por estado">
+                    <option value="all">Todos</option>
+                    <option value="1">Activos</option>
+                    <option value="0">Inactivos</option>
+                  </select>
+                </th>
+                <th class="sortable" data-sort="last" data-dir="">Último acceso</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty small muted" id="usersEmpty" hidden>Ningún usuario coincide con el filtro.</p>
+      </div>
+
+      <div class="panel" id="userCreds" hidden></div>
+
+      <p class="small muted" style="margin-top:.8rem">
+        Roles: <b>admin</b> ve todo y administra usuarios · <b>operador</b> usa pedidos, preparación, POS, ventas e inventario ·
+        <b>transportista</b> solo sus entregas · <b>cliente</b> solo compra en la tienda.
+      </p>
+    </section>
+
+    <!-- CAJA -->
+    <section id="view-cash" class="hidden">
+      <div id="cashClosed">
+        <div class="panel" style="max-width:540px">
+          <h3 style="margin-top:0">Abrir caja</h3>
+          <p class="small muted" style="margin-top:0">Cuenta el fondo con el que empiezas el turno. Sin caja abierta el punto de venta no puede cobrar.</p>
+          <div class="field">
+            <label for="cashOpening">Fondo inicial</label>
+            <input id="cashOpening" type="number" min="0" step="0.01" value="0" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label for="cashNotes">Notas del turno</label>
+            <input id="cashNotes" placeholder="Ej: turno de la mañana, caja 1">
+          </div>
+          <button class="btn primary" id="btnOpenCash">Abrir caja</button>
+        </div>
+      </div>
+
+      <div id="cashOpenView" class="hidden">
+        <div class="kpis" id="cashKpis"></div>
+        <div class="grid-2" style="margin-top:.8rem">
+          <div class="panel">
+            <h3 style="margin-top:0">Ventas del turno</h3>
+            <div id="cashOrders"></div>
+          </div>
+          <div class="panel">
+            <h3 style="margin-top:0">Movimientos de efectivo</h3>
+            <div class="row" style="gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem">
+              <button class="btn sm" data-cash-mov="ingreso">＋ Ingreso</button>
+              <button class="btn sm" data-cash-mov="egreso">− Egreso</button>
+              <button class="btn sm" data-cash-mov="retiro">↗ Retiro</button>
+            </div>
+            <div id="cashMovs"></div>
+            <button class="btn primary" id="btnCloseCash" style="margin-top:.9rem;width:100%">Cerrar caja y arquear</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:1rem">
+        <h3 style="margin-top:0">Historial de turnos</h3>
+        <div id="cashHistory"></div>
+      </div>
+    </section>
+
+    <!-- COTIZACIONES -->
+    <section id="view-quotes" class="hidden">
+      <div class="row wrap" style="justify-content:space-between;margin-bottom:1rem">
+        <div class="tabs" id="quoteTabs">
+          <button class="tab-btn active" data-qstatus="all">Todas</button>
+          <button class="tab-btn" data-qstatus="borrador">Borradores</button>
+          <button class="tab-btn" data-qstatus="enviada">Enviadas</button>
+          <button class="tab-btn" data-qstatus="aceptada">Aceptadas</button>
+          <button class="tab-btn" data-qstatus="convertida">Convertidas</button>
+        </div>
+        <button class="btn primary sm" id="btnNewQuote">＋ Nueva cotización</button>
+      </div>
+
+      <div class="panel">
+        <div style="overflow-x:auto">
+          <table class="table" id="quotesTable">
+            <thead>
+              <tr><th>Folio</th><th>Cliente</th><th>Vence</th><th class="num">Total</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small muted" id="quotesEmpty" hidden>Sin cotizaciones todavía.</p>
+      </div>
+    </section>
+
+    <!-- ENTREGAS (transportista) -->
+    <section id="view-deliveries" class="hidden">
+      <div class="kpis" id="delKpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.8rem;gap:.5rem">
+          <div class="tabs" id="delTabs">
+            <button class="tab-btn active" data-delfilter="today">Hoy</button>
+            <button class="tab-btn" data-delfilter="pending">Pendientes</button>
+            <button class="tab-btn" data-delfilter="done">Historial</button>
+          </div>
+          <button class="btn sm" id="btnRefreshDel">Actualizar</button>
+        </div>
+        <div id="delRepl" hidden style="margin-bottom:1rem">
+          <h3 style="margin:.2rem 0 .5rem;font-size:.95rem">Reemplazos pendientes</h3>
+          <div id="delReplList"></div>
+        </div>
+        <div id="delList"></div>
+        <p class="small muted" id="delEmpty" hidden>No tienes entregas asignadas.</p>
+      </div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="view-fiscal" class="hidden">
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="row" style="justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+          <div>
+            <h3 style="margin:0">Datos fiscales del negocio</h3>
+            <p class="small muted" style="margin:.2rem 0 0">Con estos datos se emite el CCF y la factura ante Hacienda.</p>
+          </div>
+          <span id="fiscalState"></span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:1rem" id="fiscalWarn">
+        <p class="small" style="margin:0;color:#fca5a5">
+          <b>Emisión electrónica desactivada.</b> Los comprobantes salen como documento de control interno,
+          no válido fiscalmente. Para activarla hace falta el proveedor de facturación y el certificado de firma.
+        </p>
+      </div>
+
+      <form class="panel" id="fiscalForm">
+        <div class="row" style="gap:.6rem">
+          <div class="field" style="flex:1"><label for="fLegalName">Nombre completo o razón social *</label>
+            <input id="fLegalName" placeholder="Como aparece en el NIT"></div>
+          <div class="field" style="flex:1"><label for="fTradeName">Nombre comercial</label>
+            <input id="fTradeName" placeholder="Compratelosv"></div>
+        </div>
+        <div class="row" style="gap:.6rem">
+          <div class="field" style="flex:1"><label for="fNit">NIT *</label>
+            <input id="fNit" placeholder="0614-123456-101-1" inputmode="numeric"></div>
+          <div class="field" style="flex:1"><label for="fNrc">NRC *</label>
+            <input id="fNrc" placeholder="123456-7"></div>
+        </div>
+        <div class="row" style="gap:.6rem">
+          <div class="field" style="flex:1"><label for="fActivity">Actividad económica</label>
+            <input id="fActivity" placeholder="Venta de equipo de computo"></div>
+          <div class="field" style="flex:0 0 140px"><label for="fCaeb">Código CAEB</label>
+            <input id="fCaeb" placeholder="46510"></div>
+        </div>
+        <div class="row" style="gap:.6rem">
+          <div class="field" style="flex:1"><label for="fDept">Departamento</label>
+            <input id="fDept" placeholder="San Salvador"></div>
+          <div class="field" style="flex:1"><label for="fMuni">Municipio</label>
+            <input id="fMuni" placeholder="San Salvador"></div>
+        </div>
+        <div class="field"><label for="fLine">Dirección del establecimiento</label>
+          <input id="fLine" placeholder="Calle, número, colonia"></div>
+        <div class="row" style="gap:.6rem">
+          <div class="field" style="flex:1"><label for="fPhone">Teléfono</label>
+            <input id="fPhone" placeholder="7000-0000"></div>
+          <div class="field" style="flex:1"><label for="fEmail">Correo de facturación</label>
+            <input id="fEmail" type="email" placeholder="facturas@..."></div>
+        </div>
+
+        <h3 style="margin-top:1rem">Emisión electrónica</h3>
+        <div class="row" style="gap:.6rem">
+          <div class="field" style="flex:1"><label for="fProvider">Proveedor de facturación</label>
+            <select id="fProvider">
+              <option value="">— Sin proveedor todavía —</option>
+              <option value="mh_gratuito">Sistema de Facturación del MH (gratuito, sin API)</option>
+              <option value="facturosv">Facturosv</option>
+              <option value="infile">Infile</option>
+              <option value="gosocket">Gosocket</option>
+              <option value="edicom">EDICOM</option>
+              <option value="otro">Otro</option>
+            </select></div>
+          <div class="field" style="flex:0 0 150px"><label for="fEnv">Ambiente</label>
+            <select id="fEnv">
+              <option value="pruebas">Pruebas</option>
+              <option value="produccion">Producción</option>
+            </select></div>
+        </div>
+        <label class="row" style="gap:.5rem;align-items:center;font-size:.86rem;margin-bottom:.8rem">
+          <input type="checkbox" id="fEnabled"> Activar emisión electrónica
+        </label>
+
+        <button class="btn primary" id="fiscalSave" type="submit">Guardar datos fiscales</button>
+      </form>
+    </section>
+
+    <section id="view-support" class="hidden">
+      <div class="kpis" id="supportKpis"></div>
+
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem">
+          <div>
+            <h3 style="margin:0">Casos de soporte</h3>
+            <p class="small muted" style="margin:.2rem 0 0">Cada caso tiene folio, plazo y cierre con resolución obligatoria.</p>
+          </div>
+          <button class="btn primary sm" id="btnNewCase">＋ Nuevo caso</button>
+        </div>
+
+        <div class="chips-row" id="supportChips"></div>
+
+        <div style="overflow-x:auto">
+          <table class="table stack-mobile" id="supportTable">
+            <thead>
+              <tr><th>Folio</th><th>Asunto</th><th>Cliente</th><th>Prioridad</th><th>Estado</th><th>Plazo</th><th>Abierto</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small muted" id="supportEmpty" hidden>Sin casos en este filtro.</p>
+      </div>
+    </section>
+
+    <section id="view-customers" class="hidden">
+      <div class="kpis" id="custKpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.8rem;gap:.5rem">
+          <div style="position:relative;flex:1;max-width:320px;min-width:170px">
+            <input id="custSearch" placeholder="Buscar por nombre, correo o teléfono…"
+              style="width:100%" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="custSuggest" aria-expanded="false">
+            <div id="custSuggest" role="listbox" hidden
+              style="position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--panel,#fff);border:1px solid var(--line,#ddd);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.14);z-index:60;max-height:264px;overflow:auto"></div>
+          </div>
+          <button class="btn sm" id="btnRefreshCust">Actualizar</button>
+          <button class="btn sm primary" id="btnNewCustomer">➕ Nuevo cliente</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="table stack-mobile" id="custTable">
+            <thead>
+              <tr><th>Cliente</th><th>Contacto</th><th class="num">Pedidos</th><th class="num">Gastado</th><th class="num">Ticket</th><th>Última compra</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small muted" id="custEmpty" hidden>Todavía no hay clientes con compras registradas.</p>
+      </div>
+    </section>
+
+    <!-- CONFIGURACIÓN -->
+    <section id="view-settings" class="hidden">
+      <nav class="tabs" id="settingsTabs" style="margin-bottom:1rem">
+        <button class="tab-btn active" data-stab="negocio">Negocio</button>
+        <button class="tab-btn" data-stab="apariencia">Apariencia</button>
+        <button class="tab-btn" data-stab="cobros">Cobros</button>
+        <button class="tab-btn" data-stab="redes">Redes y APIs</button>
+      </nav>
+
+      <div data-stab-panel="negocio">
+      <div class="grid-2">
+        <form class="panel" id="formCurrency">
+          <h3>Moneda</h3>
+          <div class="field">
+            <label for="curCode">Código ISO</label>
+            <select id="curCode">
+              <option value="USD">USD — Dólar estadounidense</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="MXN">MXN — Peso mexicano</option>
+              <option value="GTQ">GTQ — Quetzal</option>
+              <option value="HNL">HNL — Lempira</option>
+              <option value="CRC">CRC — Colón costarricense</option>
+              <option value="COP">COP — Peso colombiano</option>
+            </select>
+          </div>
+          <div class="row" style="gap:.6rem">
+            <div class="field" style="flex:1">
+              <label for="curSymbol">Símbolo</label>
+              <input id="curSymbol" maxlength="4">
+            </div>
+            <div class="field" style="flex:1">
+              <label for="curDecimals">Decimales</label>
+              <select id="curDecimals">
+                <option value="2">2</option>
+                <option value="0">0</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="curLocale">Formato regional</label>
+            <select id="curLocale">
+              <option value="en-US">1,234.56 (EE. UU.)</option>
+              <option value="es-SV">1,234.56 (El Salvador)</option>
+              <option value="es-ES">1.234,56 (España)</option>
+              <option value="es-MX">1,234.56 (México)</option>
+            </select>
+          </div>
+          <p class="small muted" id="curPreview">Vista previa: $1,234.56</p>
+          <button class="btn primary" type="submit">Guardar moneda</button>
+        </form>
+
+        <form class="panel" id="formBusiness">
+          <h3>Datos del negocio</h3>
+          <div class="field">
+            <label for="bizName">Nombre comercial</label>
+            <input id="bizName" placeholder="TechStore SV">
+          </div>
+          <div class="field">
+            <label for="bizLegal">Razón social (para facturas)</label>
+            <input id="bizLegal" placeholder="TechStore, S.A. de C.V.">
+          </div>
+          <div class="row" style="gap:.6rem">
+            <div class="field" style="flex:1">
+              <label for="bizNit">NIT / RUC</label>
+              <input id="bizNit">
+            </div>
+            <div class="field" style="flex:1">
+              <label for="bizPhone">Teléfono</label>
+              <input id="bizPhone" inputmode="tel">
+            </div>
+          </div>
+          <div class="field">
+            <label for="bizWhatsapp">WhatsApp de ventas</label>
+            <input id="bizWhatsapp" inputmode="tel">
+          </div>
+          <div class="field">
+            <label for="bizEmail">Correo</label>
+            <input id="bizEmail" type="email">
+          </div>
+          <div class="field">
+            <label for="bizAddress">Dirección</label>
+            <textarea id="bizAddress" rows="2"></textarea>
+          </div>
+          <button class="btn primary" type="submit">Guardar datos</button>
+        </form>
+      </div>
+
+      <div class="grid-2" style="margin-top:1rem">
+        <form class="panel" id="formSales">
+          <h3>Ventas e impuestos</h3>
+          <div class="row" style="gap:.6rem">
+            <div class="field" style="flex:1">
+              <label for="taxRate">IVA / impuesto (%)</label>
+              <input id="taxRate" type="number" min="0" max="30" step="0.01">
+            </div>
+            <div class="field" style="flex:1">
+              <label for="taxIncluded">El precio ya incluye impuesto</label>
+              <select id="taxIncluded">
+                <option value="true">Sí, incluido</option>
+                <option value="false">No, se suma</option>
+              </select>
+            </div>
+          </div>
+          <div class="row" style="gap:.6rem">
+            <div class="field" style="flex:1">
+              <label for="qPrefix">Prefijo de cotización</label>
+              <input id="qPrefix" maxlength="5" placeholder="COT">
+            </div>
+            <div class="field" style="flex:1">
+              <label for="qDays">Validez (días)</label>
+              <input id="qDays" type="number" min="1" max="120">
+            </div>
+          </div>
+          <div class="field">
+            <label for="lowStock">Alerta de stock bajo por defecto</label>
+            <input id="lowStock" type="number" min="0" max="50">
+          </div>
+          <button class="btn primary" type="submit">Guardar ajustes</button>
+        </form>
+      </div>
+      </div>
+
+      <div data-stab-panel="apariencia" class="hidden">
+        <div class="panel" style="max-width:680px">
+          <h3 style="margin-top:0">Tema de la página</h3>
+          <p class="small muted" style="margin-top:0">
+            Cómo se ve la tienda y el panel. Al guardar aplica al instante a todo el sitio, para ti y para los clientes.
+          </p>
+
+          <div class="grid-2" style="margin-top:.8rem">
+            <div class="field">
+              <label for="themeStore">Tienda (público)</label>
+              <select id="themeStore">
+                <option value="light">Claro</option>
+                <option value="dark">Oscuro</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="themeAdmin">Panel de administración</label>
+              <select id="themeAdmin">
+                <option value="dark">Oscuro</option>
+                <option value="light">Claro</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:.4rem">
+            <div>
+              <div class="small muted" style="margin-bottom:.3rem">Tienda</div>
+              <div id="prevStore" class="theme-prev"></div>
+            </div>
+            <div>
+              <div class="small muted" style="margin-bottom:.3rem">Panel</div>
+              <div id="prevAdmin" class="theme-prev"></div>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:.9rem;gap:.5rem">
+            <button class="btn primary" id="themeSave">Guardar tema</button>
+            <button class="btn ghost" id="themeReset">Restablecer</button>
+            <span class="small muted" id="themeMsg"></span>
+          </div>
+        </div>
+      </div>
+
+      <div data-stab-panel="cobros" class="hidden">
+        <div class="panel" style="margin-bottom:1rem">
+          <h3 style="margin-top:0">Datos para transferencias</h3>
+          <p class="small muted" style="margin-top:0">Lo que ve el cliente cuando elige pagar por transferencia. Si lo activás, el método aparece en el checkout.</p>
+          <div id="payInfoBox"><p class="small muted">Cargando…</p></div>
+        </div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;margin-bottom:.6rem">
+            <h3 style="margin:0">Cuentas bancarias</h3>
+            <button class="btn sm" id="btnNewBank">＋ Agregar</button>
+          </div>
+          <p class="small muted">Donde recibes el dinero de las ventas.</p>
+          <div id="bankList"></div>
+        </div>
+      </div>
+
+      <div data-stab-panel="redes" class="hidden">
+      <div class="panel">
+        <h3 style="margin-top:0">Redes sociales y APIs</h3>
+        <p class="small muted" style="margin-top:0">
+          Enlaces para la tienda y campos listos para conectar Meta / TikTok cuando tengas acceso.
+          Los <b>secretos</b> se guardan aparte, nunca se muestran de vuelta y no son legibles desde el navegador.
+        </p>
+        <div id="socialGrid"></div>
+        <div class="row" style="margin-top:.8rem;gap:.5rem">
+          <button class="btn primary" id="socialSave">Guardar redes</button>
+          <span class="small muted" id="socialMsg"></span>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- PROVEEDORES -->
+    <section id="view-suppliers" class="hidden">
+      <div class="kpis" id="supKpis"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;margin-bottom:.7rem">
+            <h3 style="margin:0">Proveedores</h3>
+            <button class="btn sm primary" id="btnNewSupplier">＋ Nuevo</button>
+          </div>
+          <div id="supplierList"></div>
+          <p class="small muted" id="supEmpty" hidden>Sin proveedores registrados.</p>
+        </div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;margin-bottom:.7rem">
+            <h3 style="margin:0">Compras</h3>
+            <button class="btn sm primary" id="btnNewPurchase">＋ Registrar compra</button>
+          </div>
+          <div id="purchaseList"></div>
+          <p class="small muted" id="purEmpty" hidden>Sin compras registradas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROMOS -->
+    <section id="view-promos" class="hidden">
+      <div class="kpis" id="promoKpis"></div>
+      <div class="panel">
+        <div class="row" style="justify-content:space-between;margin-bottom:.8rem">
+          <h3 style="margin:0">Cupones y promociones</h3>
+          <button class="btn sm primary" id="btnNewPromo">＋ Nueva promo</button>
+        </div>
+        <div id="promoFilters" style="margin-bottom:.6rem"></div>
+        <div style="overflow-x:auto">
+          <table class="table stack-mobile" id="promoTable">
+            <thead>
+              <tr><th>Código</th><th>Tipo</th><th class="num">Valor</th><th>Vigencia</th><th class="num">Usos</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="small muted" id="promoEmpty" hidden>Sin promociones todavía.</p>
+        <p class="small muted" style="margin-top:.8rem">
+          Cada cliente nuevo recibe automáticamente un cupón de <b>10%</b> para su primera compra, válido 90 días.
+        </p>
+      </div>
+    </section>
+
+    <!-- AGENDA DE CITAS -->
+    <section id="view-agenda" class="hidden">
+      <div class="panel" style="margin-bottom:1rem">
+        <div class="row wrap" style="justify-content:space-between;gap:.6rem">
+          <div class="row" style="gap:.4rem;align-items:center">
+            <button class="btn sm" id="calPrev">‹</button>
+            <b id="calTitle" style="min-width:190px;text-align:center">—</b>
+            <button class="btn sm" id="calNext">›</button>
+            <button class="btn sm ghost" id="calToday">Hoy</button>
+          </div>
+          <div class="row wrap" style="gap:.4rem">
+            <div class="tabs" id="calMode">
+              <button class="tab-btn active" data-calmode="month">Mes</button>
+              <button class="tab-btn" data-calmode="week">Semana</button>
+            </div>
+            <button class="btn sm" id="calIcs">⬇ Exportar .ics</button>
+            <button class="btn sm primary" id="calCheck">📣 Revisar el día</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin:.6rem 0 0">
+          Entregas los <b>miércoles y sábados</b> · mañana 9:00–12:00 y tarde 14:00–17:00 ·
+          ruta: <b>Metrocentro primero</b>, luego Plaza Merliot.
+        </p>
+      </div>
+
+      <div id="calGrid" class="cal-grid"></div>
+
+      <div class="panel" style="margin-top:1rem">
+        <div class="row" style="justify-content:space-between;margin-bottom:.6rem">
+          <h3 style="margin:0">Plan del día</h3>
+          <span class="small muted" id="calPlanDate"></span>
+        </div>
+        <div id="calPlan"></div>
+      </div>
+
+      <div class="panel" style="margin-top:1rem">
+        <div class="row wrap" style="justify-content:space-between;gap:.6rem;margin-bottom:.6rem">
+          <h3 style="margin:0">Detalle por hora</h3>
+          <div class="row" style="gap:.5rem;align-items:center">
+            <label for="agDate" class="small muted">Día</label>
+            <input type="date" id="agDate">
+            <button class="btn sm" id="agRefresh">Actualizar</button>
+          </div>
+        </div>
+        <div class="kpis" id="agKpis"></div>
+        <div id="agList"></div>
+        <p class="small muted" id="agEmpty" hidden>No hay citas para ese día.</p>
+      </div>
+
+      <div class="panel" style="margin-top:1rem">
+        <div class="row wrap" style="justify-content:space-between;gap:.6rem;margin-bottom:.6rem">
+          <h3 style="margin:0">Bandeja de mensajes <span class="badge" id="msgBadge" hidden>0</span></h3>
+          <div class="row wrap" style="gap:.5rem;align-items:center">
+            <div class="tabs" id="msgFiltro">
+              <button class="tab-btn active" data-msgfiltro="todos">Todos</button>
+              <button class="tab-btn" data-msgfiltro="pendientes">Sin responder</button>
+            </div>
+            <button class="btn sm" id="msgRefresh">Actualizar</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin:-.2rem 0 .7rem">
+          Es lo que el cliente ve en su cuenta. Cada aviso muestra si lo leyó y qué respondió.
+        </p>
+        <div id="msgList"></div>
+        <p class="small muted" id="msgEmpty" hidden>No hay mensajes en este filtro.</p>
+      </div>
+
+      <div class="panel" style="margin-top:1rem">
+        <div class="row wrap" style="justify-content:space-between;gap:.6rem;margin-bottom:.6rem">
+          <h3 style="margin:0">Reembolsos pendientes <span class="badge" id="refBadge" hidden>0</span></h3>
+          <button class="btn sm" id="refRefresh">Actualizar</button>
+        </div>
+        <p class="small muted" style="margin:-.2rem 0 .7rem">
+          Sin pasarela conectada: el botón deja la devolución registrada como <b>simulada</b>
+          y el cliente recibe el aviso en su bandeja.
+        </p>
+        <div id="refList"></div>
+        <p class="small muted" id="refEmpty" hidden>No hay reembolsos pendientes.</p>
+      </div>
+    </section>
+
+    <!-- INVENTARIO -->
+    <section id="view-inventory" class="hidden">
+      <div class="kpis" id="invKpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.6rem">
+          <h3 style="margin:0">Productos</h3>
+          <div class="row">
+            <button class="btn sm ghost" id="btnCategories">Categorías</button>
+            <input class="field" id="invSearch" placeholder="Buscar…" style="max-width:240px">
+            <button class="btn primary sm" id="btnNewProduct"
+              onclick="if(!window.__tsReady){alert('La app está desactualizada en este teléfono. Cierra la pestaña y vuelve a abrirla.');}">＋ Nuevo producto</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="table" id="invTable">
+            <thead>
+              <tr><th></th><th>SKU</th><th>Producto</th><th>Marca</th><th class="num">Precio</th><th class="num">Stock</th><th>Acciones</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    <!-- REQUISICIONES -->
+    <section id="view-requisitions" class="hidden">
+      <div id="rqKpis" class="kpis"></div>
+      <div class="panel">
+        <div class="row wrap" style="justify-content:space-between;margin-bottom:.6rem">
+          <div class="row" style="gap:.4rem;flex-wrap:wrap">
+            <input id="rqSearch" placeholder="Buscar folio, título, proveedor…" style="max-width:240px">
+            <select id="rqStatus" style="width:auto">
+              <option value="all">Todos los estados</option>
+              <option value="borrador">Borradores</option>
+              <option value="solicitada">Por aprobar</option>
+              <option value="aprobada">Aprobadas</option>
+              <option value="orden_emitida">Orden emitida</option>
+              <option value="recibida">Recibidas</option>
+              <option value="facturada">Facturadas</option>
+              <option value="pagada">Pagadas</option>
+              <option value="cerrada">Cerradas</option>
+              <option value="anulada">Anuladas</option>
+            </select>
+            <select id="rqDept" style="width:auto"><option value="all">Todos los departamentos</option></select>
+            <span class="small muted" id="rqCount"></span>
+          </div>
+          <button class="btn primary" id="btnNewReq">+ Nueva requisición</button>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="table stack-mobile" id="rqTable">
+            <thead>
+              <tr>
+                <th>Folio</th><th>Título</th><th>Departamento</th><th>Proveedor</th>
+                <th class="num">Total</th><th>Estado</th><th></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="empty small muted" id="rqEmpty" hidden>Sin requisiciones todavía. Crea la primera.</p>
+      </div>
+    </section>
+
+    
+
+    <!-- MARKETING -->
+    <section id="view-marketing" class="hidden">
+      <div id="mktKpis" class="kpis"></div>
+
+      <div class="grid-2" style="margin-top:1rem">
+        <div class="panel">
+          <div class="row" style="justify-content:space-between;align-items:center">
+            <h3 style="margin:0">Redes del negocio</h3>
+            <button class="btn sm ghost" id="btnNetsSettings">Configurar enlaces</button>
+          </div>
+          <p class="small muted" style="margin:.4rem 0 .8rem">Estado, audiencia y conexión de cada red.</p>
+          <div id="mktNets"></div>
+        </div>
+
+        <div class="panel">
+          <h3 style="margin-top:0">Esta semana</h3>
+          <div id="mktAlert" class="cal-verdict no_ir" style="display:none"></div>
+          <div id="mktWeek"></div>
+          <button class="btn primary block" id="btnQuickCreate" style="margin-top:.8rem">+ Crear pieza</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALENDARIO EDITORIAL -->
+    <section id="view-editorial" class="hidden">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:.8rem">
+        <div class="row" style="gap:.4rem;align-items:center">
+          <button class="btn sm" id="edPrev">‹</button>
+          <b id="edTitle" style="min-width:150px;text-align:center"></b>
+          <button class="btn sm" id="edNext">›</button>
+          <button class="btn sm ghost" id="edToday">Hoy</button>
+        </div>
+        <div class="row" style="gap:.4rem">
+          <select id="edNetFilter" style="width:auto">
+            <option value="all">Todas las redes</option>
+            <option value="instagram">Instagram</option>
+            <option value="whatsapp">WhatsApp</option>
+            <option value="facebook">Facebook</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+          <button class="btn primary" id="edNew">+ Pieza</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="cal-grid" id="edDow"></div>
+        <div class="cal-grid" id="edGrid" style="margin-top:4px"></div>
+        <p class="small muted" style="margin:.8rem 0 0">Parrilla sugerida: lunes producto · miércoles beneficio · viernes promo · sábado entrega real.</p>
+      </div>
+      <div class="panel" style="margin-top:1rem">
+        <h3>Piezas del mes</h3>
+        <div id="edList"></div>
+      </div>
+    </section>
+
+    <!-- CONTENIDO -->
+    <section id="view-content" class="hidden">
+      <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:.8rem">
+        <div class="row" style="gap:.4rem">
+          <input id="ctSearch" placeholder="Buscar pieza…" style="width:220px">
+          <select id="ctStatus" style="width:auto">
+            <option value="all">Todos los estados</option>
+            <option value="idea">Ideas</option>
+            <option value="borrador">Borradores</option>
+            <option value="aprobado">Aprobadas</option>
+            <option value="programado">Programadas</option>
+            <option value="publicado">Publicadas</option>
+          </select>
+        </div>
+        <button class="btn primary" id="btnNewContent">+ Nueva pieza</button>
+      </div>
+      <div id="ctGrid" class="ct-grid"></div>
+      <p class="empty" id="ctEmpty" hidden>Sin piezas todavía. Crea la primera.</p>
+    </section>
+
+    <!-- MÉTRICAS -->
+    <section id="view-metrics" class="hidden">
+      <div id="mtKpis" class="kpis"></div>
+      <div class="grid-2" style="margin-top:1rem">
+        <div class="panel">
+          <h3 style="margin-top:0">Rendimiento por tipo</h3>
+          <div id="mtByKind"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">Rendimiento por red</h3>
+          <div id="mtByNet"></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:1rem">
+        <h3 style="margin-top:0">Registro de publicaciones</h3>
+        <div id="mtTable"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- DRAWER PEDIDO -->
+<div class="drawer-scrim" id="drawerScrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div class="mono" id="dCode" style="font-weight:800"></div>
+      <div class="small muted" id="dMeta"></div>
+    </div>
+    <button class="btn ghost sm" id="dClose">✕</button>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+  <div class="drawer-foot" id="dFoot"></div>
+</aside>
+
+<script src="vendor/supabase.js"></script>
+<script src="vendor/zxing-library.min.js"></script>
+<script src="vendor/zxing-browser.min.js"></script>
+<script src="vendor/jsbarcode.min.js"></script>
+<script type="module" src="js/admin.js?v=1c5c3f4a"></script>
 </body>
 </html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi cuenta · TechStore SV</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/tienda.css?v=0c9990da">
+<link rel="stylesheet" href="css/ayuda.css?v=cb847a18">
+</head>
+<body>
+<header data-header></header>
+
+<main class="wrap" style="max-width:820px">
+  <!-- sin sesión -->
+  <section id="authView" hidden style="padding:2rem 0 3rem">
+    <div class="panel" style="max-width:460px;margin:0 auto">
+      <h2 id="authTitle">Ingresar</h2>
+
+      <!-- INGRESAR -->
+      <form id="loginForm">
+        <div class="field">
+          <label for="lEmail">Correo</label>
+          <input id="lEmail" type="email" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="lPass">Contraseña</label>
+          <input id="lPass" type="password" required autocomplete="current-password">
+        </div>
+        <button class="btn primary block" id="loginBtn" type="submit">Entrar</button>
+        <button class="linkbtn" id="forgotBtn" type="button">¿Olvidaste tu contraseña o tu usuario?</button>
+      </form>
+
+      <div class="auth-switch" id="switchBox">
+        <p>¿Todavía no tenés cuenta?</p>
+        <button class="btn block auth-cta" id="goSignup" type="button">Crear cuenta gratis →</button>
+      </div>
+
+      <div class="pending" id="pendingBox" hidden>
+        <h3>Falta un paso: confirmá tu correo</h3>
+        <p>Te enviamos un enlace a <b id="pendingEmail">—</b>. Abrilo para activar tu cuenta.</p>
+        <p class="pending-warn">Si no lo ves en la bandeja de entrada, <b>revisá la carpeta de spam</b> y
+          marcalo como «no es spam». Así los próximos correos te llegan bien.</p>
+        <button class="btn primary block" id="resendBtn" type="button">Reenviar el correo</button>
+        <p class="small muted" id="resendState" style="margin:.6rem 0 0;text-align:center"></p>
+      </div>
+
+      <!-- CREAR CUENTA, por pasos -->
+      <form id="signupForm" hidden>
+        <div class="steps" id="signupSteps">
+          <span class="step on"></span><span class="step"></span><span class="step"></span>
+        </div>
+
+        <div class="fase" data-fase="1">
+          <p class="fase-lbl">Paso 1 de 3 · ¿Cómo te llamás?</p>
+          <div class="field">
+            <label for="sNombres">Nombres</label>
+            <input id="sNombres" autocomplete="given-name" placeholder="María José">
+          </div>
+          <div class="field">
+            <label for="sApellidos">Apellidos</label>
+            <input id="sApellidos" autocomplete="family-name" placeholder="García López">
+          </div>
+          <p class="hint">Escribilos como aparecen en tu DUI: así te facturamos sin errores.</p>
+          <button class="btn primary block" id="f1Next" type="button">Continuar</button>
+        </div>
+
+        <div class="fase" data-fase="2" hidden>
+          <p class="fase-lbl">Paso 2 de 3 · Tu WhatsApp</p>
+          <div class="field">
+            <label for="sPhone">Número de WhatsApp</label>
+            <input id="sPhone" inputmode="tel" autocomplete="tel" placeholder="7123 4567">
+          </div>
+          <p class="hint">Con este número te avisamos de tus entregas. Lo verificamos al terminar.</p>
+          <button class="btn primary block" id="f2Next" type="button">Continuar</button>
+          <button class="btn ghost block" id="f2Skip" type="button">Prefiero agregarlo después</button>
+        </div>
+
+        <div class="fase" data-fase="3" hidden>
+          <p class="fase-lbl">Paso 3 de 3 · Tu acceso</p>
+          <div class="field">
+            <label for="sEmail">Correo</label>
+            <input id="sEmail" type="email" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="sPass">Contraseña</label>
+            <input id="sPass" type="password" minlength="8" autocomplete="new-password">
+            <span class="hint">Mínimo 8 caracteres.</span>
+          </div>
+          <div class="field">
+            <label for="sRef">¿Alguien te invitó? <span class="muted">(opcional)</span></label>
+            <input id="sRef" placeholder="INVITA-XXXXX" style="text-transform:uppercase">
+            <span class="hint">Si te recomendó un cliente, escribí su código. Los dos ganan.</span>
+          </div>
+          <button class="btn primary block" id="signupBtn" type="submit">Crear cuenta</button>
+        </div>
+
+        <button class="btn ghost block" id="goLogin" type="button" style="margin-top:.6rem">← Volver a ingresar</button>
+      </form>
+
+      <!-- ayuda: olvidé la contraseña o el usuario -->
+      <div class="recover" id="recoverBox" hidden>
+        <p class="small">En TechStore <b>tu usuario es tu correo</b>. No hay nombres de usuario aparte,
+          así que si no recordás con cuál te registraste, probá con los que usás siempre.</p>
+        <div class="field">
+          <label for="rEmail">Escribí ese correo</label>
+          <input id="rEmail" type="email" autocomplete="email" placeholder="tucorreo@gmail.com">
+        </div>
+        <button class="btn primary block" id="rSend" type="button">Enviarme el enlace</button>
+        <p class="small muted" id="rState" style="text-align:center;margin:.6rem 0 0"></p>
+        <p class="small muted">El enlace vence en una hora. Si no lo ves en la bandeja, <b>revisá spam</b>.</p>
+        <button class="btn ghost block" id="rBack" type="button" style="margin-top:.4rem">← Volver a ingresar</button>
+      </div>
+
+      <!-- elegir contraseña nueva al volver del correo -->
+      <div class="recover" id="resetBox" hidden>
+        <h3>Elegí tu contraseña nueva</h3>
+        <div class="field">
+          <label for="nPass">Contraseña nueva</label>
+          <input id="nPass" type="password" minlength="8" autocomplete="new-password">
+          <span class="hint">Mínimo 8 caracteres.</span>
+        </div>
+        <div class="field">
+          <label for="nPass2">Repetila</label>
+          <input id="nPass2" type="password" minlength="8" autocomplete="new-password">
+        </div>
+        <button class="btn primary block" id="nSave" type="button">Guardar y entrar</button>
+        <p class="small muted" id="nState" style="text-align:center;margin:.6rem 0 0"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- con sesión -->
+  <section id="accountView" hidden style="padding:1.6rem 0 3rem">
+    <div class="section-head" style="margin-bottom:1rem">
+      <div>
+        <h1 style="margin-bottom:.2rem">Mi cuenta</h1>
+        <p class="muted small" id="whoami"></p>
+      </div>
+      <button class="btn ghost" id="logoutBtn">Cerrar sesión</button>
+    </div>
+
+    <div class="acc-grid">
+      <div class="acc-main">
+        <div class="panel acc-card" id="inboxCard" hidden>
+          <div class="acc-head-row">
+            <h2 style="margin:0">Mensajes <span id="inboxBadge" class="badge" hidden></span></h2>
+          </div>
+          <div id="inboxList"></div>
+        </div>
+        <div class="panel acc-card" id="incCard" hidden>
+          <h2>Producto dañado</h2>
+          <p class="muted small" style="margin:-.3rem 0 .9rem">
+            Hubo un problema con un producto de tu pedido. Elegí qué preferís hacer;
+            si tenés dudas, escribinos abajo y te respondemos por acá.
+          </p>
+          <div id="incList"></div>
+        </div>
+        <div class="panel acc-card" id="replCard" hidden>
+          <h2>Producto en reemplazo</h2>
+          <p class="muted small" style="margin:-.3rem 0 .9rem">
+            Llegó dañado y elegiste cambiarlo por uno nuevo. Elegí día y hora para retirarlo;
+            el resto de tu pedido sigue su curso normal.
+          </p>
+          <div id="replList"></div>
+        </div>
+        <div class="panel acc-card">
+          <h2>Mis pedidos</h2>
+          <div id="ordersList"></div>
+          <p class="empty" id="ordersEmpty" hidden>Aún no tienes pedidos. <a href="index.html#catalogo">Ver catálogo</a></p>
+          <h3 style="font-size:.92rem;margin:1.1rem 0 .5rem">Historial</h3>
+          <div id="ordersHistory"></div>
+          <p class="empty" id="historyEmpty" hidden>Todavía no hay compras anteriores.</p>
+        </div>
+      </div>
+
+      <aside class="acc-side">
+        <div class="panel acc-card" id="profileCard">
+          <div class="acc-head-row">
+            <h2 style="margin:0">Mis datos</h2>
+            <button class="btn sm" id="pEdit" type="button">Actualizar datos</button>
+          </div>
+
+          <div id="profileView">
+            <div class="acc-row"><span>Nombre</span><b id="vName">—</b></div>
+            <div class="acc-row"><span>DUI</span><b id="vDui">—</b></div>
+            <div class="acc-row"><span>WhatsApp</span><b id="vPhone">—</b></div>
+            <div class="acc-row"><span>Dirección</span><b id="vAddr">—</b></div>
+            <div class="acc-row"><span>Correo</span><b id="vMail">—</b></div>
+          </div>
+
+          <form id="profileForm" hidden>
+            <div class="field">
+              <label for="pName">Nombre completo</label>
+              <input id="pName" autocomplete="name">
+            </div>
+            <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem">
+              <div class="field">
+                <label for="pDui">DUI</label>
+                <input id="pDui" inputmode="numeric" placeholder="00000000-0">
+                <span class="hint">Lo pedimos para la seguridad de la entrega: entregamos únicamente con DUI en mano. No se usa para ningún otro fin.</span>
+              </div>
+              <div class="field">
+                <label for="pPhoneEdit">WhatsApp</label>
+                <input id="pPhoneEdit" inputmode="tel" placeholder="7123 4567">
+              </div>
+            </div>
+            <p class="hint" id="phoneStatus" style="margin:-.35rem 0 .55rem">—</p>
+
+            <div class="field" style="margin-bottom:.35rem">
+              <label>Dirección</label>
+            </div>
+            <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem">
+              <div class="field">
+                <label for="pDept" class="sr-lbl">Departamento</label>
+                <select id="pDept"><option value="">Departamento…</option></select>
+              </div>
+              <div class="field">
+                <label for="pMun" class="sr-lbl">Municipio</label>
+                <select id="pMun"><option value="">Municipio…</option></select>
+              </div>
+            </div>
+            <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem">
+              <div class="field">
+                <label for="pDist" class="sr-lbl">Distrito</label>
+                <select id="pDist"><option value="">Distrito…</option></select>
+              </div>
+              <div class="field">
+                <label for="pColonia" class="sr-lbl">Colonia o barrio</label>
+                <input id="pColonia" placeholder="Colonia o barrio">
+              </div>
+            </div>
+            <div class="field-row" style="display:grid;grid-template-columns:1.2fr .8fr;gap:.55rem">
+              <div class="field">
+                <label for="pCalle" class="sr-lbl">Calle o avenida</label>
+                <input id="pCalle" placeholder="Calle, avenida, pasaje">
+              </div>
+              <div class="field">
+                <label for="pCasa" class="sr-lbl">Casa / número</label>
+                <input id="pCasa" placeholder="# 12">
+              </div>
+            </div>
+            <div class="field">
+              <label for="pPoligono" class="sr-lbl">Polígono / bloque (opcional)</label>
+              <input id="pPoligono" placeholder="Ej: polígono C, bloque 3">
+            </div>
+            <div class="field" style="margin-bottom:.6rem">
+              <label for="pEmailView">Correo</label>
+              <input id="pEmailView" readonly tabindex="-1">
+            </div>
+            <div class="row" style="gap:.5rem">
+              <button class="btn ghost" id="pCancel" type="button" style="flex:1">Cancelar</button>
+              <button class="btn primary" type="submit" style="flex:1.4">Guardar cambios</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel acc-card" id="fiscalCard">
+          <h2>Datos de facturación</h2>
+          <p class="small muted" style="margin:-.3rem 0 .7rem">
+            Opcional. Guardalos ahora y quedan listos por si más adelante necesitás
+            <b>factura</b> o <b>Comprobante de Crédito Fiscal (CCF)</b>.
+            No cambian nada en tus compras.
+          </p>
+          <div class="field">
+            <label for="fName">Nombre o razón social</label>
+            <input id="fName" placeholder="Como aparece en tu NIT" autocomplete="organization">
+          </div>
+          <div class="field-row" style="display:grid;grid-template-columns:1fr 1fr;gap:.55rem">
+            <div class="field">
+              <label for="fNit">NIT</label>
+              <input id="fNit" inputmode="numeric" placeholder="0614-000000-000-0">
+            </div>
+            <div class="field">
+              <label for="fNrc">NRC</label>
+              <input id="fNrc" inputmode="numeric" placeholder="000000-0">
+            </div>
+          </div>
+          <p class="hint" id="fHint" style="margin:-.2rem 0 .6rem">
+            La dirección del CCF es la de entrega que tenés guardada.
+          </p>
+          <button class="btn" id="fSave" type="button" style="width:100%">Guardar datos fiscales</button>
+        </div>
+
+        <div class="panel acc-card" id="whatsapp">
+          <h2>WhatsApp</h2>
+          <p class="small" id="waDone" hidden style="margin:0;color:var(--ok,#2e7d5b)">✓ Número verificado. Si necesitás cambiarlo, <a href="#" id="waChange">cambiá tu número</a>.</p>
+          <div id="waForm">
+            <p class="small muted" style="margin-top:0">
+              Necesario para comprar: por ahí te avisamos del día de entrega.
+            </p>
+            <div class="field">
+              <label for="vPhone">Número (8 dígitos)</label>
+              <input id="vPhone" inputmode="tel" placeholder="7123 4567">
+            </div>
+            <button class="btn" id="vSend" type="button" style="width:100%">Enviar código</button>
+            <div id="vCodeBox" hidden style="margin-top:.8rem">
+              <div class="field">
+                <label for="vCode">Código de 6 dígitos</label>
+                <input id="vCode" inputmode="numeric" maxlength="6" placeholder="000000">
+                <span class="hint" id="vMode"></span>
+              </div>
+              <button class="btn primary" id="vConfirm" type="button" style="width:100%">Confirmar código</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel acc-card" id="inviteCard">
+          <h2>Invita a un amigo</h2>
+          <p class="small muted" style="margin:0 0 .55rem">
+            Compartí tu código. Cuando tu amigo compre y reciba su pedido, ganás un cupón de <b>10%</b>.
+          </p>
+          <div class="row" style="gap:.4rem;align-items:center">
+            <input id="refCode" readonly class="mono" style="flex:1;font-weight:600;letter-spacing:.5px">
+            <button class="btn sm primary" id="refCopy" type="button">Copiar</button>
+          </div>
+          <p class="small muted" id="refStats" style="margin:.5rem 0 0">—</p>
+          <button class="btn sm" id="refShare" type="button" style="width:100%;margin-top:.5rem">Compartir por WhatsApp</button>
+        </div>
+
+        <details class="panel acc-card danger-zone" id="dangerZone">
+          <summary>Eliminar mi cuenta</summary>
+          <p class="small muted" style="margin:.5rem 0">
+            Se borran tu nombre, teléfono, correo, DUI y el acceso a la cuenta.
+            Tus compras se conservan <b>sin tus datos personales</b>, solo como estadística.
+            Esto no se puede deshacer.
+          </p>
+          <div class="field">
+            <label for="delPass">Tu contraseña</label>
+            <input id="delPass" type="password" autocomplete="current-password">
+          </div>
+          <div class="field">
+            <label for="delReason">Motivo</label>
+            <input id="delReason" placeholder="Ej: ya no la uso">
+          </div>
+          <div class="field">
+            <label for="delConfirm">Escribe ELIMINAR para confirmar</label>
+            <input id="delConfirm" placeholder="ELIMINAR" autocomplete="off">
+          </div>
+          <button class="btn" id="delBtn" type="button" style="width:100%;border-color:#c0392b;color:#c0392b">Eliminar mi cuenta definitivamente</button>
+        </details>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script type="module" src="js/account.js?v=e02a7784"></script>
+<script type="module" src="js/ayuda.js?v=b115cb4d"></script>
+</body>
+</html>

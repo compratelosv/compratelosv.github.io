@@ -1,16 +1,4 @@
-# Sistema
+node_modules/
 .DS_Store
 Thumbs.db
-desktop.ini
-
-# Editores
-.vscode/
-.idea/
-*.swp
-
-# Secretos — NUNCA subir
-.env
-.env.*
-*.key
-*.pem
-config.secreto.*
+*.log
