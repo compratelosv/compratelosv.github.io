@@ -1,7 +1,7 @@
 # Estado del proyecto — TechStore SV
 
 > Documento de traspaso. Si abrís una sesión nueva con el agente, **leé esto primero**.
-> Última actualización: 2026-12-01
+> Última actualización: 2026-12-07
 
 ## Qué es
 
@@ -15,7 +15,8 @@ punto de venta, entregas propias y facturación. Entorno **de prueba**: los dato
 |---|---|
 | Supabase | proyecto **`techstore`**, ref `hnpjkaiylibjnrqgfiku`, región us-east-1 |
 | Cuenta dueña | `compratelo.sv@gmail.com` (Owner). Queda `fractalconstructora` como Owner de respaldo |
-| GitHub (sitio) | org `compratelosv`, repo **`compratelosv.github.io`** → `https://compratelosv.github.io/` |
+| Dominio | **`compratelosv.com`** comprado en Cloudflare (NS `melnicoff`/`maisie`). Apunta a GitHub Pages por A/AAAA + `www` CNAME. HTTPS obligatorio activo. Registrado el 2026-12-07 |
+| GitHub (sitio) | org `compratelosv`, repo **`compratelosv.github.io`** → sirve **`https://compratelosv.com/`** (el `compratelosv.github.io` sigue respondiendo) |
 | GitHub (código) | repo `techstore` → espejo publicado en `https://compratelosv.github.io/techstore/` |
 | Pagos | Wompi SV, **modo prueba** (comercio sin activar) |
 | Base | 69 tablas: `ts_*` (TechStore) y `shop_*` (tienda vieja, sin usar) |
@@ -152,6 +153,16 @@ Los archivos temporales para `node` deben ir en ruta nativa (`C:/...`), no en `/
 6. Módulo de Finanzas (margen por producto) y conciliación de pagos.
 7. Plantilla de correo de confirmación en español.
 8. Dominio propio (hoy `compratelosv.github.io/techstore`).
+   **Dónde comprar (verificado 2026-11-27):** el `.sv` se registra **directo en SVNet**
+   (`svnet.sv`, tel. 2249-2300, info@svnet.org.sv) — forma B-1 + pago por Pagadito o depósito.
+   Precios SVNet: `.com.sv` $25/$45/$65/$100 (1/2/3/5 años); `.sv` $50/$90/$130/$200.
+   Los revendedores cobran 3-5x: Nominus $82.99 (.com.sv) y $112.99 (.sv), Regery $99.99,
+   101Domain $125.99, thexyz $257.95.
+   **Disponibilidad:** `compratelo.sv`, `compratelo.com.sv` y `compratelosv.com.sv` no resuelven
+   (probablemente libres; `.sv` no tiene whois público). **`compratelosv.com` está LIBRE**
+   (confirmado por RDAP de Verisign); **`compratelo.com` está OCUPADO** por un tercero (expira 2027-09-01).
+   Al registrar, actualizar en cascada: `SITE_URL` de la Edge Function de Wompi, Redirect URLs
+   de Supabase (hoy apuntan a `compratelosv.github.io`), y CNAME de GitHub Pages.
 9. Decidir identidad: "TechStore · tecnología" vs catálogo multirubro.
 10. `🐴` en el `<title>` de todas las páginas (lo inyecta `js/core.js`).
 
@@ -607,3 +618,22 @@ visitante sigue igual.
 
 Pendiente de este frente: lo mismo para el carrito abierto (el stock en vivo de `cart.js` no
 consulta rol), y decidir si un operador puede, además, ser cliente con una segunda cuenta.
+
+## Dominio propio: compratelosv.com (2026-12-07)
+
+La tienda dejó de depender de `github.io`. Dominio comprado en **Cloudflare** y conectado a
+GitHub Pages.
+
+| Pieza | Estado |
+|---|---|
+| DNS (zona `d10ca5a995ce267d294dbce9c836bcd9`) | 4 registros `A` + 4 `AAAA` al apex (IPs de GitHub Pages) y `CNAME www → compratelosv.github.io`, todos **sin proxy** (nube gris) |
+| `CNAME` en el repo | archivo `CNAME` con `compratelosv.com`; lo arrastra `tools/publicar.py` al espejar |
+| Certificado | aprobado por GitHub; `https_enforced = true` en Pages |
+| Comprobado | `https://compratelosv.com/` y `https://www.compratelosv.com/` → 200; las **26 páginas** del sitio responden 200; `/techstore/` sigue desviando |
+| API de Cloudflare | token **`compratelosv-dns`** (Zona · DNS · Editar + Zona · Zona · Leer, caducidad 30 días) guardado como `CLOUDFLARE_API_TOKEN` en el `.env` del perfil |
+
+Pendientes de este frente:
+
+- **`http://` todavía no redirige a `https://`** aunque Pages lo tenga activado (servía 200 al último control). Revisar en 24 h; si sigue, se resuelve con una regla en Cloudflare.
+- **Supabase Auth**: `site_url` y la lista de redirecciones siguen apuntando al dominio viejo. El código ya usa `location.origin`, así que funciona, pero los correos de confirmación pueden volver al dominio anterior. Se arregla en *Authentication → URL Configuration* (el token de Supabase guardado no tiene permiso `auth_config_write`).
+- **Meta**: el dominio habilita la verificación por dominio (`facebook-domain-verification`), pero la restricción de la cuenta sigue pidiendo verificación de empresa con documentos.
