@@ -46,10 +46,39 @@ En la app de Meta → **WhatsApp → Configuración de la API**:
 
 > ### El número propio `+503 6689 9129`
 >
-> No se puede registrar todavía: Meta devolvió el error **#344101** (demasiados intentos de
-> código) y bloquea los envíos de código hasta las **21:44 del 2 de diciembre**. Ese 21:44
-> pudo venir en UTC, así que a esa hora ya no hay certeza: **un solo intento** lo dice.
-> Reintentar varias veces seguidas vuelve a extender el bloqueo.
+> **Estado 7 de diciembre: el portafolio empresarial está BLOQUEADO.**
+> Meta devolvió **`#3441087`**: *"Tu porfolio empresarial está bloqueado, por lo que no puede
+> añadir números de teléfono a ninguna de sus cuentas de WhatsApp"* (sesión
+> `devx_onboarding_Aro1EVyOsoHa140rdfV3vkv`). No es el enfriamiento de código: es el
+> **portafolio** el que quedó restringido, y mientras siga así **ningún** número se puede agregar,
+> ni siquiera el de prueba.
+>
+> Y la cuenta de WhatsApp **`1138816945809193`** aparece como *Cuenta restringida*, con
+> **Duración: Permanente** y estas tres limitaciones: no iniciar conversaciones, no responder
+> mensajes y **no admitir números**. El propio aviso dice el motivo y la salida:
+> *"Before you can begin messaging, you will need to verify your business."*
+>
+> **Ojo: hay dos cuentas de WhatsApp con el mismo nombre.** La de este aviso es
+> `1138816945809193`; la que teníamos anotada como buena es `1190718066744425`. La restringida
+> es la nueva, creada en los intentos del 7 de diciembre. No borrar ninguna hasta confirmar cuál
+> tiene el número y el token.
+>
+> Camino de salida (el único que no agrava el bloqueo):
+> 1. **Verificación de empresa** en *Security Center* (`business.facebook.com/settings/security_center`):
+>    nombre legal exacto como está en el documento, dirección, teléfono y el documento que lo
+>    pruebe. Es lo que levanta la restricción "permanente"; el reloj del código no aplica.
+> 2. Si después de verificada la restricción sigue: **Business Support Home**
+>    (`business.facebook.com/business-support-home`) → *Solicitar revisión*, con el código
+>    `#3441087`.
+> 3. **No crear portafolios nuevos** para saltarse el bloqueo: es justo lo que lo extiende, y un
+>    portafolio nuevo arranca con capacidad para 2 números y sin verificación.
+> 4. Activar **doble paso (2FA)** en la cuenta y en el portafolio.
+> 5. Cuando levanten la restricción: **un solo intento, por SMS** (nunca por llamada; la llamada
+>    de Meta no entra a las prepago salvadoreñas).
+>
+> Historial del bloqueo: `#344101` (21:44 del 2 de diciembre) → varios reintentos por llamada el
+> 7 de diciembre (reloj de 57 min) → escaló a `#3441087` a nivel de portafolio → cuenta
+> `1138816945809193` restringida *de forma permanente* hasta verificar la empresa.
 >
 > Cuando pase, el alta son tres cosas seguidas en Meta → **WhatsApp → Números de teléfono**:
 > 1. **Agregar el número** a la cuenta `Compratelosv` (`1190718066744425`), no a *adonai portillo*.
