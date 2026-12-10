@@ -894,9 +894,28 @@ Hallazgos clave para la tienda:
 - Se corrigió `ROLES` en `staff.html`: tenía `manager`/`superadmin` (no existen en el enum
   `ts_staff_role`) y faltaban `operador`/`contador`/`community_manager`.
 
+## Correo del dominio (@compratelosv.com) — OPERATIVO ✅ (2026-12-09)
+
+Proveedor: **Zoho Mail** — plan **Lite $1/usuario/mes**. El "Forever Free" NO está en su región, así que Zoho dio **trial de 15 días** (~vence 2026-12-24). **Decisión 2026-12-09: usar el trial y comprar Mail Lite antes del vencimiento** (si vence sin pagar: correo desactivado y datos borrados a los 30 días).
+Buzón: **`ventas@compratelosv.com`** creado y verificado ("Todos los registros verificados").
+
+DNS en **Cloudflare** (NS `maisie`/`melnicoff.ns.cloudflare.com`), configurado vía API:
+- MX `mx.zoho.com`(10)/`mx2`(20)/`mx3`(50)
+- SPF TXT `v=spf1 include:zohomail.com ~all`
+- DKIM TXT `zmail._domainkey` (`v=DKIM1; k=rsa; p=…`)
+- TXT verificación `zoho-verification=zb72189107.zmverify.zoho.com`
+(Todos confirmados en vivo por DNS-over-HTTPS de Cloudflare.)
+
+- **SMTP de Supabase Auth — CONFIGURADO Y VERIFICADO (2026-12-09):** host `smtp.zoho.com:465`,
+  user `ventas@compratelosv.com`, App Password de Zoho. Disparé un `/auth/v1/recover` real: Supabase
+  conectó, autenticó y envió **sin errores** (logs de Auth limpios, sin 535 ni error de conexión).
+  Falta solo prueba en bandeja real (mi test fue a admin@techstore.test, ficticio).
+
 ## Pendientes inmediatos (próxima sesión)
 
-1. Portales que faltan: **Ventas/Caja, Bodega y Gerencia**.
+1. **Ventas/Caja** (alcance definido 2026-12-09): **caja completa** = apertura/cierre de caja
+   (con arqueo) + ventas de mostrador (POS) + reporte de ventas del día. Arrancar inspeccionando
+   el POS existente (`admin.html#pos`, `css/pos.css`). Después de Ventas/Caja: **Bodega y Gerencia**.
 2. Los 12 pedidos dicen "Entregados" con fechas vacías: son datos de prueba, no un fallo.
 
 **Regla de fichas cerradas (2026-12-09)**
